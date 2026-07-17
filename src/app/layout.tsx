@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import MenuBare from "./components/menu";
+import FooterClient from "./components/FooterClient";
 import "./globals.css";
 
 import { ReactNode } from "react";
@@ -112,6 +113,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <link rel="canonical" href="https://www.fazioprod.com" />
         <link rel="icon" href="/logo.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
+          rel="stylesheet"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -166,9 +173,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
         <SpeedInsights />
 
-        <footer className="bg-gray-800 text-gray-100 py-6 text-center">
-          <p>© {new Date().getFullYear()} Fazio Prod. Tous droits réservés.</p>
-        </footer>
+        <FooterClient />
 
         {/* Google Analytics 4 Script */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-GER8R5Y5SH"></script>

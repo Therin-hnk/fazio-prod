@@ -123,11 +123,15 @@ interface Stats {
 export default function StatsPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAUth, setIsAUth] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const userId = typeof window !== 'undefined' ? localStorage.getItem('managerId') : null;
 
+  const role = typeof window !== 'undefined' ? localStorage.getItem('userRole') : null;
+
   useEffect(() => {
+    setIsAUth( role === "admin" )
     async function fetchStats() {
       try {
         const headers: Record<string, string> = {
@@ -174,6 +178,17 @@ export default function StatsPage() {
 
   if (!stats) {
     return null;
+  }
+
+
+  if (!isAUth) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-red-500 text-2xl font-semibold animate-bounce">
+          ...
+        </div>
+      </div>
+    );
   }
 
   return (

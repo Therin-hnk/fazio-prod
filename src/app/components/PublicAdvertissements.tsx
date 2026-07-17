@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { AlertCircle, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Advertissement } from '../dashboard/types/advertissement';
 import driveImageLoader from '../lib/driveImageLoader';
 
@@ -9,235 +8,232 @@ interface PublicAdvertissementsProps {
   className?: string;
 }
 
-function PublicAdvertissements({ className = '' }: PublicAdvertissementsProps) {
-  const [advertissements, setAdvertissements] = useState<Advertissement[]>([]);
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+const BG_GRADIENTS = [
+  'linear-gradient(135deg,#FF5500,#FF8C42)',
+  'linear-gradient(135deg,#1565C0,#1E88E5)',
+  'linear-gradient(135deg,#2E7D32,#43A047)',
+  'linear-gradient(135deg,#6A1B9A,#9C27B0)',
+  'linear-gradient(135deg,#BF360C,#E64A19)',
+];
+
+export default function PublicAdvertissements({ className = '' }: PublicAdvertissementsProps) {
+  const [ads, setAds] = useState<Advertissement[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [current, setCurrent] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Fonction pour mélanger un tableau (Fisher-Yates shuffle)
-  const shuffleArray = <T,>(array: T[]): T[] => {
-    const shuffled = [...array];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled;
-  };
-
-  // Fonction pour démarrer/redémarrer l'auto-scroll
-  const startAutoScroll = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-    if (advertissements.length > 0) {
+  const startAuto = (len: number) => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    if (len > 1) {
       intervalRef.current = setInterval(() => {
-        setCurrentIndex((prevIndex) => (prevIndex + 1) % advertissements.length);
-      }, 5000);
+        setCurrent(prev => (prev + 1) % len);
+      }, 6000);
     }
   };
 
   useEffect(() => {
-    const loadAdvertissements = async () => {
+    const load = async () => {
       try {
         const res = await fetch('/api/public/advertissements', {
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
         });
-        if (!res.ok) {
-          const errorData = await res.json();
-          throw new Error(errorData.message || 'Erreur lors de la récupération des publicités.');
-        }
-        const data = await res.json();
-        // Mélanger les publicités de manière aléatoire pour l'équité
-        setAdvertissements(shuffleArray(data));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Une erreur est survenue');
-      } finally {
+        if (!res.ok) return;
+        const data: Advertissement[] = await res.json();
+        const shuffled = shuffleArray(data);
+        setAds(shuffled);
+        startAuto(shuffled.length);
+      } catch { /* ignore */ } finally {
         setLoading(false);
       }
     };
-    loadAdvertissements();
+    load();
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
-  // Auto-scroll du carrousel
-  useEffect(() => {
-    startAutoScroll();
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [advertissements.length]);
-
-  const goToPrevious = () => {
-    setCurrentIndex((prevIndex) => 
-      prevIndex === 0 ? advertissements.length - 1 : prevIndex - 1
-    );
-    startAutoScroll(); // Redémarre le compteur
+  const goTo = (i: number) => {
+    const idx = (i + ads.length) % ads.length;
+    setCurrent(idx);
+    startAuto(ads.length);
   };
 
-  const goToNext = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % advertissements.length);
-    startAutoScroll(); // Redémarre le compteur
-  };
+  if (loading || ads.length === 0) return null;
 
-  const goToSlide = (index: number) => {
-    setCurrentIndex(index);
-    startAutoScroll(); // Redémarre le compteur
-  };
+  const ad = ads[current];
+  const fallbackBg = BG_GRADIENTS[current % BG_GRADIENTS.length];
 
   return (
-    <div className={`mx-auto w-full ${className}`}
-        style={{
-            transform: "translate3d(0,0,0)"
-        }}
-    >
-      {loading ? (
-        <div className="">
-          
-        </div>
-      ) : advertissements.length === 0 ? (
-        <div className="text-center p-0">
-          
-        </div>
-      ) : (
-        <div className="relative mt-[70px] p-6">
-          {/* Carrousel */}
-          <div className="relative overflow-hidden rounded-2xl bg-white shadow-lg border border-gray-100 backdrop-blur-sm">
-            {/* Effet de lueur subtile */}
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-50/30 via-transparent to-purple-50/30 pointer-events-none" />
-            
-            <div 
-              className="flex transition-all duration-700 ease-out items-end"
-              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-            >
-              {advertissements.map((ad, index) => (
-                <div key={ad.id} className="w-full flex-shrink-0 relative">
-                  {/* Effet de parallaxe subtil */}
-                  <div className={`absolute inset-0 opacity-20 transition-opacity duration-1000 ${
-                    index === currentIndex ? 'opacity-30' : 'opacity-10'
-                  }`}>
-                    <div className="w-full h-full bg-gradient-to-br from-orange-400/10 via-transparent to-purple-400/10" />
-                  </div>
-                  
-                  <a
-                    href={ad.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block group"
-                    aria-label={`Visiter ${ad.name}`}
-                  >
-                    <div className="relative overflow-hidden">
-                      <div className="w-full overflow-hidden">
-                        <img
-                          src={driveImageLoader({ src: ad.image })}
-                          loading="lazy"
-                          alt={`Image de la publicité ${ad.name}`}
-                          className="w-full h-full max-h-[500px] object-contain transition-all duration-700 group-hover:scale-105 group-hover:brightness-110"
-                          style={{
-                            filter: index === currentIndex ? 'none' : 'brightness(0.95)',
-                            transition: 'all 0.7s cubic-bezier(0.4, 0, 0.2, 1)'
-                          }}
-                        />
-                        
-                        {/* Overlay dynamique avec effet de respiration */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
-                        
-                        {/* Effet de brillance qui traverse l'image au hover */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
-                      </div>
-                      
-                      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-white">
-                        {/* Animation de fade-up pour le texte */}
-                        <div className="transform transition-all duration-500 group-hover:translate-y-[-2px]">
-                          <h3 className="text-xl font-bold mb-2 group-hover:text-white bg-orange-600 inline-block px-6 py-2 rounded-3xl transition-all duration-300 drop-shadow-lg">
-                            {ad.name}
-                          </h3>
-                          {ad.description && (
-                            <p className="text-sm text-white/90 line-clamp-2 transition-all duration-300 group-hover:text-white">
-                              {ad.description}
-                            </p>
-                          )}
-                          <div className="mt-3 flex items-center gap-2 text-white/90 group-hover:text-white transition-all duration-300">
-                            <span className="text-sm font-medium">Découvrir</span>
-                            <ChevronRight className="w-4 h-4 transition-all duration-300 group-hover:translate-x-1 group-hover:scale-110" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                </div>
-              ))}
-            </div>
+    <>
+      <style>{`
+        @keyframes pub-slide-in {
+          from { opacity: 0; transform: scale(1.04); }
+          to   { opacity: 1; transform: scale(1); }
+        }
+        .pub-bg-img {
+          animation: pub-slide-in 0.5s ease forwards;
+        }
+        .pub-nav-arrow {
+          width: 40px; height: 40px; border-radius: 50%;
+          border: 1.5px solid rgba(255,255,255,0.35);
+          background: rgba(0,0,0,0.25);
+          backdrop-filter: blur(6px);
+          color: #fff; font-size: 20px; cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          transition: background 0.2s, border-color 0.2s;
+          flex-shrink: 0;
+        }
+        .pub-nav-arrow:hover {
+          background: rgba(255,255,255,0.2);
+          border-color: rgba(255,255,255,0.7);
+        }
+        .pub-dot {
+          border: none; padding: 0; cursor: pointer;
+          height: 4px; border-radius: 2px;
+          background: rgba(255,255,255,0.35);
+          transition: all 0.3s; flex-shrink: 0;
+        }
+        .pub-dot.active {
+          background: #fff;
+        }
+        .pub-discover-btn {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 10px 22px; border-radius: 5px;
+          background: #fff; color: var(--orange);
+          font-size: 13px; font-weight: 700;
+          font-family: 'DM Sans', sans-serif;
+          text-decoration: none;
+          transition: opacity 0.2s, transform 0.2s;
+        }
+        .pub-discover-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+      `}</style>
 
-            {/* Navigation avec effets améliorés */}
-            {advertissements.length > 1 && (
-              <>
-                <button
-                  onClick={goToPrevious}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/95 hover:bg-white rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-2xl backdrop-blur-sm border border-white/20 group"
-                  aria-label="Publicité précédente"
-                >
-                  <ChevronLeft className="w-5 h-5 text-gray-700 transition-all duration-300 group-hover:text-orange-600 group-hover:scale-110" />
-                </button>
-                <button
-                  onClick={goToNext}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/95 hover:bg-white rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-2xl backdrop-blur-sm border border-white/20 group"
-                  aria-label="Publicité suivante"
-                >
-                  <ChevronRight className="w-5 h-5 text-gray-700 transition-all duration-300 group-hover:text-orange-600 group-hover:scale-110" />
-                </button>
-              </>
+      <div
+        className={className}
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          height: '340px',
+          borderBottom: '1px solid var(--border)',
+        }}
+      >
+        {/* Background */}
+        <div
+          key={current}
+          className="pub-bg-img"
+          style={{
+            position: 'absolute', inset: 0,
+            background: ad.image ? 'var(--noir)' : fallbackBg,
+          }}
+        >
+          {ad.image && (
+            <img
+              src={driveImageLoader({ src: ad.image })}
+              alt={ad.name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.65 }}
+            />
+          )}
+          {/* Gradient overlay */}
+          <div style={{
+            position: 'absolute', inset: 0,
+            background: 'linear-gradient(to right, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 60%, transparent 100%)',
+          }} />
+        </div>
+
+        {/* PUB label top-left */}
+        <div style={{
+          position: 'absolute', top: '1.25rem', left: '2rem',
+          background: 'var(--orange)',
+          color: '#fff', fontSize: '9px', fontWeight: 700,
+          letterSpacing: '2.5px', textTransform: 'uppercase' as const,
+          padding: '4px 12px', borderRadius: '3px',
+          fontFamily: "'DM Sans', sans-serif",
+        }}>
+          Pub
+        </div>
+
+        {/* Counter top-right */}
+        {ads.length > 1 && (
+          <div style={{
+            position: 'absolute', top: '1.25rem', right: '2rem',
+            background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)',
+            color: '#fff', fontSize: '12px', fontWeight: 600,
+            fontFamily: "'DM Sans', sans-serif",
+            padding: '4px 12px', borderRadius: '100px',
+          }}>
+            {current + 1} / {ads.length}
+          </div>
+        )}
+
+        {/* Content overlay */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          display: 'flex', flexDirection: 'column',
+          justifyContent: 'flex-end',
+          padding: '2rem 2.5rem',
+          maxWidth: '700px',
+        }}>
+          <h2 style={{
+            fontFamily: "'Bebas Neue', sans-serif",
+            fontSize: 'clamp(30px, 4vw, 48px)',
+            letterSpacing: '2px', color: '#fff',
+            lineHeight: 0.95, marginBottom: '10px',
+          }}>
+            {ad.name}
+          </h2>
+
+          {ad.description && (
+            <p style={{
+              fontSize: '15px', color: 'rgba(255,255,255,0.78)',
+              fontFamily: "'DM Sans', sans-serif", fontWeight: 300,
+              lineHeight: 1.65, marginBottom: '20px',
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical' as const,
+              overflow: 'hidden',
+              maxWidth: '520px',
+            }}>
+              {ad.description}
+            </p>
+          )}
+
+          {/* Bottom row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: '1rem' }}>
+            {/* CTA */}
+            {ad.link ? (
+              <a href={ad.link} target="_blank" rel="noopener noreferrer" className="pub-discover-btn">
+                Découvrir →
+              </a>
+            ) : <div />}
+
+            {/* Arrows + dots */}
+            {ads.length > 1 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button onClick={() => goTo(current - 1)} className="pub-nav-arrow" aria-label="Précédent">‹</button>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  {ads.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => goTo(i)}
+                      className={`pub-dot${i === current ? ' active' : ''}`}
+                      style={{ width: i === current ? '24px' : '8px' }}
+                      aria-label={`Pub ${i + 1}`}
+                    />
+                  ))}
+                </div>
+                <button onClick={() => goTo(current + 1)} className="pub-nav-arrow" aria-label="Suivant">›</button>
+              </div>
             )}
           </div>
-
-          {/* Indicateurs améliorés */}
-          {advertissements.length > 1 && (
-            <div className="flex justify-center mt-6 gap-3">
-              {advertissements.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`relative transition-all duration-300 rounded-full ${
-                    index === currentIndex 
-                      ? 'w-8 h-3 bg-gradient-to-r from-orange-500 to-orange-600 shadow-lg' 
-                      : 'w-3 h-3 bg-gray-300 hover:bg-gray-400 hover:scale-125 shadow-md'
-                  }`}
-                  aria-label={`Aller à la publicité ${index + 1}`}
-                >
-                  {/* Effet de pulsation pour l'indicateur actif */}
-                  {index === currentIndex && (
-                    <div className="absolute inset-0 bg-orange-400 rounded-full animate-ping opacity-30" />
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
-      )}
-
-      <style jsx global>{`
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        
-        @keyframes shimmer {
-          0% { transform: translateX(-100%) skewX(-12deg); }
-          100% { transform: translateX(200%) skewX(-12deg); }
-        }
-        
-        .animate-shimmer {
-          animation: shimmer 2s ease-in-out;
-        }
-      `}</style>
-    </div>
+      </div>
+    </>
   );
 }
-
-export default PublicAdvertissements;

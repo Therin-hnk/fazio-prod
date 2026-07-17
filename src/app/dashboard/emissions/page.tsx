@@ -26,6 +26,7 @@ export default function EventsPage() {
   }>({ organizerId: null, status: null, search: '' });
 
   const userId = typeof window !== 'undefined' ? localStorage.getItem('managerId') : null;
+  const currentRole = typeof window !== 'undefined' ? localStorage.getItem('userRole') : null;
 
   useEffect(() => {
     const loadEvents = async () => {
@@ -36,7 +37,10 @@ export default function EventsPage() {
         if (userId) {
           headers['x-user-id'] = userId;
         }
-        const res = await fetch('/api/admin/events', { headers });
+        const res = currentRole === "admin" ?
+          await fetch('/api/admin/events', { headers }) : 
+          await fetch('/api/admin/users/events', { headers });
+
         if (!res.ok) {
           const errorData = await res.json();
           throw new Error(errorData.message || 'Erreur lors de la récupération des événements.');
@@ -96,7 +100,7 @@ export default function EventsPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch(`/api/admin/events/create`, {
+      const res = await fetch( currentRole === "admin" ? `/api/admin/events/create` : `/api/admin/users/events/create`, {
         method: 'POST',
         headers,
         body: JSON.stringify(data),
@@ -137,7 +141,7 @@ export default function EventsPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/events/update', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/events/update' : '/api/admin/users/events/update', {
         method: 'PUT',
         headers,
         body: JSON.stringify(updatedData),
@@ -168,7 +172,7 @@ export default function EventsPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/events/delete', {
+      const res = await fetch( currentRole === "admin" ? '/api/admin/events/delete' : '/api/admin/users/events/delete', {
         method: 'DELETE',
         headers,
         body: JSON.stringify({ ids: selectedEventIds }),
@@ -211,7 +215,7 @@ export default function EventsPage() {
       }
       // Recharger les événements pour inclure la nouvelle phase
       const loadEvents = async () => {
-        const res = await fetch('/api/admin/events', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/events' : `/api/admin/users/events/create`, { headers });
         if (!res.ok) throw new Error('Erreur lors de la récupération des événements.');
         const data = await res.json();
         setEvents(data);
@@ -242,7 +246,7 @@ export default function EventsPage() {
       }
       // Recharger les événements pour inclure le nouveau participant
       const loadEvents = async () => {
-        const res = await fetch('/api/admin/events', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/events' : `/api/admin/users/events/create`, { headers });
         if (!res.ok) throw new Error('Erreur lors de la récupération des événements.');
         const data = await res.json();
         setEvents(data);

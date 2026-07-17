@@ -139,7 +139,7 @@ function EventTable({ events, onEdit, onDelete, onViewDetails, onSelectEvents, i
                     <div className="text-sm text-gray-900">{event.description || 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{event.participants.length}</div>
+                    <div className="text-sm text-gray-900">{event.participants?.length}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900">

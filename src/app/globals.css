@@ -2,37 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design System Variables ── */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --blanc: #FFFFFF;
+  --fond: #F7F7F8;
+  --orange: #FF5500;
+  --orange-light: #FFF0EB;
+  --orange-mid: #FFD4C2;
+  --noir: #0A0A0F;
+  --texte: #1A1A2E;
+  --muted: #6B6B7B;
+  --border: #E8E8EE;
+
+  --foreground-rgb: 26, 26, 46;
+  --background-rgb: 247, 247, 248;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+    --foreground-rgb: 26, 26, 46;
+    --background-rgb: 247, 247, 248;
   }
 }
 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+}
+
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: var(--fond);
+  color: var(--texte);
+  overflow-x: hidden;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+  .font-bebas {
+    font-family: 'Bebas Neue', sans-serif;
+  }
+  .font-dm {
+    font-family: 'DM Sans', sans-serif;
+  }
 }
 
-/* Police */
+/* ── Police locale de secours ── */
 @font-face {
     font-family: "plus-jakarta-sans";
     src: url("/fonts/PlusJakartaSans-VariableFont_wght.ttf") format("truetype");
@@ -45,4 +66,23 @@ body {
     src: url("/fonts/Poppins-Regular.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
+}
+
+/* ── Animations globales ── */
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease both;
 }

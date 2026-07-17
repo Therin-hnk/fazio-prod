@@ -95,6 +95,7 @@ export default function ParticipantsPage() {
     regeneratePassword?: boolean;
     videos?: { url: string }[];
   }) => {
+    console.log('Données du formulaire soumises:', data);
     if (!userId) {
       console.error('Erreur: ID de l\'admin non disponible');
       return;

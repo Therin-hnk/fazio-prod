@@ -25,6 +25,7 @@ export default function CategoriesPage() {
   }>({ eventId: null, search: '' });
 
   const userId = typeof window !== 'undefined' ? localStorage.getItem('managerId') : null;
+  const currentRole = typeof window !== 'undefined' ? localStorage.getItem('userRole') : null;
 
   useEffect(() => {
     const loadTournaments = async () => {
@@ -35,7 +36,7 @@ export default function CategoriesPage() {
         if (userId) {
           headers['x-user-id'] = userId;
         }
-        const res = await fetch('/api/admin/tournaments', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/tournaments' : '/api/admin/users/tournaments', { headers });
         if (!res.ok) {
           const errorData = await res.json();
           throw new Error(errorData.message || 'Erreur lors de la récupération des catégories.');
@@ -89,7 +90,7 @@ export default function CategoriesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/tournaments/create', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/tournaments/create' : '/api/admin/users/tournaments/create', {
         method: 'POST',
         headers,
         body: JSON.stringify(data),
@@ -127,7 +128,7 @@ export default function CategoriesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/tournaments/update', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/tournaments/update' : '/api/admin/users/tournaments/update', {
         method: 'PUT',
         headers,
         body: JSON.stringify(updatedData),
@@ -158,7 +159,7 @@ export default function CategoriesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/tournaments/delete', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/tournaments/delete' : '/api/admin/users/tournaments/delete', {
         method: 'DELETE',
         headers,
         body: JSON.stringify({ ids: selectedTournamentIds }),
@@ -191,7 +192,7 @@ export default function CategoriesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/phases/create', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/phases/create' : '/api/admin/users/phases/create', {
         method: 'POST',
         headers,
         body: JSON.stringify({ tournamentId, ...phase }),
@@ -201,7 +202,7 @@ export default function CategoriesPage() {
         throw new Error(errorData.message || 'Erreur lors de l’ajout de la phase.');
       }
       const loadTournaments = async () => {
-        const res = await fetch('/api/admin/tournaments', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/tournaments' : '/api/admin/users/tournaments', { headers });
         if (!res.ok) throw new Error('Erreur lors de la récupération des catégories.');
         const data = await res.json();
         setTournaments(data);
@@ -221,7 +222,7 @@ export default function CategoriesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/phase-participants/add', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/phase-participants/add' : '/api/admin/users/phase-participants/add', {
         method: 'POST',
         headers,
         body: JSON.stringify({ phaseId, participantId }),
@@ -231,7 +232,7 @@ export default function CategoriesPage() {
         throw new Error(errorData.message || 'Erreur lors de l’association du participant.');
       }
       const loadTournaments = async () => {
-        const res = await fetch('/api/admin/tournaments', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/tournaments' : '/api/admin/users/tournaments', { headers });
         if (!res.ok) throw new Error('Erreur lors de la récupération des catégories.');
         const data = await res.json();
         setTournaments(data);

@@ -24,6 +24,7 @@ function CategoryFilter({ onFilterChange }: CategoryFilterProps) {
   const [isExpanded, setIsExpanded] = useState(true);
 
   const userId = typeof window !== 'undefined' ? localStorage.getItem('managerId') : null;
+  const currentRole = typeof window !== 'undefined' ? localStorage.getItem('userRole') : null;
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -34,7 +35,7 @@ function CategoryFilter({ onFilterChange }: CategoryFilterProps) {
         if (userId) {
           headers['x-user-id'] = userId;
         }
-        const res = await fetch('/api/admin/events', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/events' : '/api/admin/users/events', { headers });
         if (!res.ok) {
           const errorData = await res.json();
           throw new Error(errorData.message || 'Erreur lors de la récupération des événements');

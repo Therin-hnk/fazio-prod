@@ -4,8 +4,8 @@ import { memo } from 'react';
 import Image from 'next/image';
 import { X, Info, Video, Trophy, Users } from 'lucide-react';
 import { Event } from '../../types/event';
-import AddPhaseForm from './AddPhaseForm';
-import AddParticipantsToPhaseForm from './AddParticipantsToPhaseForm';
+// import AddPhaseForm from './AddPhaseForm';
+// import AddParticipantsToPhaseForm from './AddParticipantsToPhaseForm';
 import VideoPlayer from '@/app/components/VideoPlayer';
 import driveImageLoader from '@/app/lib/driveImageLoader';
 

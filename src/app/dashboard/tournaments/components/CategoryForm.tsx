@@ -18,6 +18,8 @@ interface CategoryFormProps {
   onCancel: () => void;
 }
 
+const currentRole = typeof window !== 'undefined' ? localStorage.getItem('userRole') : null;
+
 function CategoryForm({ tournament, onSubmit, onCancel }: CategoryFormProps) {
   const [name, setName] = useState(tournament?.name || '');
   const [description, setDescription] = useState(tournament?.description || '');
@@ -43,7 +45,7 @@ function CategoryForm({ tournament, onSubmit, onCancel }: CategoryFormProps) {
         if (userId) {
           headers['x-user-id'] = userId;
         }
-        const res = await fetch('/api/admin/events', { headers });
+        const res = await fetch(currentRole === "admin" ? '/api/admin/events' : '/api/admin/users/events', { headers });
         if (!res.ok) {
           throw new Error('Erreur lors de la récupération des événements');
         }

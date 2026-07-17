@@ -17,6 +17,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   // Tableau de correspondance des rôles et menus
   const roleNavItems: Record<string, string[]> = {
     admin: ['dashboard', 'emission', 'tournament', 'participant', 'phase', 'organizations', "advertissements", "classement", "users"],
+    organizer: ['emission', 'tournament', 'participant', 'phase'],
   };
 
   // Liste complète des éléments de navigation

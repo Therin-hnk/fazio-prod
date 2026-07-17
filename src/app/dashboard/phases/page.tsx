@@ -28,6 +28,7 @@ export default function PhasesPage() {
   }>({ eventId: null, tournamentId: null, search: '' });
 
   const userId = typeof window !== 'undefined' ? localStorage.getItem('managerId') : null;
+  const currentRole = typeof window !== 'undefined' ? localStorage.getItem('userRole') : null;
 
   useEffect(() => {
     const loadData = async () => {
@@ -40,7 +41,7 @@ export default function PhasesPage() {
         }
 
         // Charger les phases
-        const phaseRes = await fetch('/api/admin/phases', { headers });
+        const phaseRes = await fetch(currentRole === "admin" ? '/api/admin/phases' : '/api/admin/users/phases', { headers });
         if (!phaseRes.ok) {
           const errorData = await phaseRes.json();
           throw new Error(errorData.message || 'Erreur lors de la récupération des phases.');
@@ -50,7 +51,7 @@ export default function PhasesPage() {
         setFilteredPhases(phaseData);
 
         // Charger les événements (avec leurs participants)
-        const eventRes = await fetch('/api/admin/events', { headers });
+        const eventRes = await fetch(currentRole === "admin" ? '/api/admin/events' : '/api/admin/users/events', { headers });
         if (!eventRes.ok) {
           const errorData = await eventRes.json();
           throw new Error(errorData.message || 'Erreur lors de la récupération des événements.');
@@ -59,7 +60,7 @@ export default function PhasesPage() {
         setEvents(eventData);
 
         // Charger les tournois
-        const tournamentRes = await fetch('/api/admin/tournaments', { headers });
+        const tournamentRes = await fetch(currentRole === "admin" ? '/api/admin/tournaments' : '/api/admin/users/tournaments', { headers });
         if (!tournamentRes.ok) {
           const errorData = await tournamentRes.json();
           throw new Error(errorData.message || 'Erreur lors de la récupération des tournois.');
@@ -113,7 +114,7 @@ export default function PhasesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/phases/create', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/phases/create' : '/api/admin/users/phases/create', {
         method: 'POST',
         headers,
         body: JSON.stringify(data),
@@ -150,7 +151,7 @@ export default function PhasesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/phases/update', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/phases/update' : '/api/admin/users/phases/update', {
         method: 'PUT',
         headers,
         body: JSON.stringify(updatedData),
@@ -181,7 +182,7 @@ export default function PhasesPage() {
       if (userId) {
         headers['x-user-id'] = userId;
       }
-      const res = await fetch('/api/admin/phases/delete', {
+      const res = await fetch(currentRole === "admin" ? '/api/admin/phases/delete' : '/api/admin/users/phases/delete', {
         method: 'DELETE',
         headers,
         body: JSON.stringify({ ids: selectedPhaseIds }),

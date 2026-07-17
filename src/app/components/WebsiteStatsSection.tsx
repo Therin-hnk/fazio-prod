@@ -1,323 +1,298 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { Eye, Users, Clock, TrendingUp, Vote } from 'lucide-react';
 
-// Interface pour une statistique
-interface Stat {
-  id: number;
-  title: string;
-  value: number;
-  suffix: string;
-  icon: React.ComponentType<any>;
-  color: string;
-  bgColor: string;
-  description: string;
-}
-
-// Interface pour les données de l'API
 interface AnalyticsData {
-  data: { pagePath: string; activeUsers: number; pageViews: number; avgSessionDuration: string; bounceRate: string }[];
-  totals: {
-    totalActiveUsers: number;
-    totalPageViews: number;
-    totalSessionTime: number;
-    totalBounceRate: number;
-    totalSessions: number;
-    totalEngagedSessions: number;
-    avgSessionDuration: string;
-    bounceRate: string;
-    engagementRate: string;
+  totals?: {
+    totalActiveUsers?: number;
+    totalPageViews?: number;
+    avgSessionDuration?: string;
+    bounceRate?: string;
   };
-  voteStats: {
-    totalVotes: number;
-    avgVotesPerDay: string;
-    votesByDate: { date: string; voteCount: number }[];
+  voteStats?: {
+    totalVotes?: number;
+    avgVotesPerDay?: string;
   };
-  metadata: {
-    timeZone: string;
-    currencyCode: string;
-    dateRange: { startDate: string; endDate: string };
-    rowCount: number;
-  }; 
+  metadata?: {
+    timeZone?: string;
+  };
 }
 
-// Hook pour l'animation du compteur
-const useCountAnimation = (endValue: number, duration: number = 2000, inView: boolean = false) => {
-  const [count, setCount] = useState(0);
-  const [hasAnimated, setHasAnimated] = useState(false);
+interface ChiffreItem {
+  label: string;
+  desc: string;
+  target: number;
+  suffix: string;
+  icon: string;
+  iconBg: string;
+  iconColor: string;
+  barColor: string;
+}
+
+// Ease-out-quart counter
+function useCounter(target: number, duration: number, active: boolean) {
+  const [val, setVal] = useState(0);
+  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (inView && !hasAnimated) {
-      setHasAnimated(true);
-      const startTime = Date.now();
-      const startValue = 0;
+    if (!active || startedRef.current) return;
+    if (target === 0) { setVal(0); return; }
+    startedRef.current = true;
+    const startTs = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - startTs) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 4);
+      setVal(Math.floor(eased * target));
+      if (p < 1) requestAnimationFrame(tick);
+      else setVal(target);
+    };
+    requestAnimationFrame(tick);
+  }, [active, target, duration]);
 
-      const animate = () => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-        const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
+  return val;
+}
 
-        setCount(currentValue);
+function fmtNum(n: number): string {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
+  return Math.round(n).toString();
+}
 
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        }
-      };
-
-      requestAnimationFrame(animate);
-    }
-  }, [endValue, duration, inView, hasAnimated]);
-
-  return count;
-};
-
-// Composant pour une carte de statistique
-const StatCard: React.FC<{ stat: Stat; delay: number }> = ({ stat, delay }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
-  const animatedValue = useCountAnimation(stat.value, 2000 + delay * 100, isInView);
-
-  const formatNumber = (num: number) => {
-    if (num >= 1000000) {
-      return (num / 1000000).toFixed(1) + 'M';
-    } else if (num >= 1000) {
-      return (num / 1000).toFixed(1) + 'K';
-    }
-    return num.toString();
-  };
+// ── Card ──
+const Card: React.FC<{ item: ChiffreItem; idx: number; active: boolean }> = ({ item, idx, active }) => {
+  const val = useCounter(item.target, 1800 + idx * 120, active);
+  const pct = item.target > 0 ? Math.min((val / item.target) * 100, 100) : 0;
 
   return (
-    <motion.div
-      ref={ref}
-      className="group relative bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg border border-gray-200/50 dark:border-gray-700/50 hover:shadow-2xl transition-all duration-500 overflow-hidden"
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.6, delay: delay * 0.1 }}
-      whileHover={{ scale: 1.02, y: -5 }}
-    >
-      <div className={`absolute inset-0 ${stat.bgColor} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
-      <div className={`absolute top-3 right-3 w-12 h-12 ${stat.bgColor} rounded-xl flex items-center justify-center opacity-30 group-hover:opacity-30 transition-opacity duration-500`}>
-        <stat.icon className="w-6 h-6 text-white" />
-      </div>
-      <div className="relative z-10">
-        <div className="flex items-center mb-3">
-          <div className={`p-2 ${stat.bgColor} rounded-xl shadow-lg mr-3`}>
-            <stat.icon className="w-4 h-4 text-white" />
+    <div style={{
+      background: 'var(--blanc)',
+      padding: '1.75rem 1.75rem 1.5rem',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+    }}>
+      {/* Top row */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div>
+          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--texte)', fontFamily: "'DM Sans',sans-serif", marginBottom: '2px' }}>
+            {item.label}
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{stat.title}</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{stat.description}</p>
+          <div style={{ fontSize: '11px', color: 'var(--muted)', fontFamily: "'DM Sans',sans-serif" }}>
+            {item.desc}
           </div>
         </div>
-        <div className="mb-3">
-          <span className={`text-2xl font-bold ${stat.color} dark:text-white`}>
-            {formatNumber(animatedValue)}
-          </span>
-          <span className={`text-lg font-semibold ${stat.color} dark:text-white ml-1`}>
-            {stat.suffix}
-          </span>
-        </div>
-        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-          <motion.div
-            className={`h-full ${stat.bgColor} rounded-full`}
-            initial={{ width: 0 }}
-            animate={isInView ? { width: `${Math.min((animatedValue / stat.value) * 100, 100)}%` } : { width: 0 }}
-            transition={{ duration: 2, delay: delay * 0.1 + 0.5 }}
-          />
+        <div style={{
+          width: '42px', height: '42px', borderRadius: '9px',
+          background: item.iconBg,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '20px', flexShrink: 0,
+        }}>
+          {item.icon}
         </div>
       </div>
-    </motion.div>
+
+      {/* Number */}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '3px' }}>
+        <span style={{
+          fontFamily: "'Bebas Neue',sans-serif",
+          fontSize: '46px',
+          letterSpacing: '1px',
+          lineHeight: 1,
+          color: item.iconColor,
+        }}>
+          {fmtNum(val)}
+        </span>
+        {item.suffix && (
+          <span style={{
+            fontFamily: "'Bebas Neue',sans-serif",
+            fontSize: '22px',
+            color: item.iconColor,
+            opacity: 0.75,
+          }}>
+            {item.suffix}
+          </span>
+        )}
+      </div>
+
+      {/* Bar */}
+      <div style={{ height: '3px', background: 'var(--border)', borderRadius: '2px', overflow: 'hidden' }}>
+        <div style={{
+          height: '100%',
+          borderRadius: '2px',
+          background: item.barColor,
+          width: `${pct}%`,
+          transition: `width ${(1800 + idx * 120) / 1000}s cubic-bezier(0.4,0,0.2,1)`,
+        }} />
+      </div>
+    </div>
   );
 };
 
-// Composant principal
+// ── Main ──
 const WebsiteStatsSection: React.FC = () => {
-  const [stats, setStats] = useState<Stat[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [liveTime, setLiveTime] = useState('');
   const [timeZone, setTimeZone] = useState('Africa/Lagos');
+  const [isLoading, setIsLoading] = useState(true);
 
+  const defaultItems: ChiffreItem[] = [
+    { label: 'Visiteurs Uniques', desc: 'Ce mois-ci', target: 0, suffix: '', icon: '👥', iconBg: '#EFF6FF', iconColor: '#2563EB', barColor: '#2563EB' },
+    { label: 'Pages Vues', desc: 'Total des vues', target: 0, suffix: '', icon: '👁', iconBg: '#F0FDF4', iconColor: '#16A34A', barColor: '#16A34A' },
+    { label: 'Temps Moyen', desc: 'Par session', target: 0, suffix: 'min', icon: '⏱', iconBg: '#FAF5FF', iconColor: '#7C3AED', barColor: '#7C3AED' },
+    { label: 'Taux de Rebond', desc: 'En amélioration', target: 0, suffix: '%', icon: '📉', iconBg: 'var(--orange-light)', iconColor: 'var(--orange)', barColor: 'var(--orange)' },
+    { label: 'Votes Totaux', desc: 'Sur 30 jours', target: 0, suffix: '', icon: '🗳', iconBg: '#FEF2F2', iconColor: '#DC2626', barColor: '#DC2626' },
+    { label: 'Votes / Jour', desc: 'Moyenne 30j', target: 0, suffix: '', icon: '📊', iconBg: '#FDF2F8', iconColor: '#DB2777', barColor: '#DB2777' },
+  ];
+
+  const [items, setItems] = useState<ChiffreItem[]>(defaultItems);
+
+  // Live clock
   useEffect(() => {
-    const fetchAnalytics = async () => {
+    const update = () => setLiveTime(new Date().toLocaleTimeString('fr-FR', { timeZone }));
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [timeZone]);
+
+  // Fetch data
+  useEffect(() => {
+    const load = async () => {
       try {
-        const response = await fetch('/api/public/analytics', {
-          cache: "no-store"
-        });
-        const result: AnalyticsData = await response.json();
-        if (response.ok) {
-          // Utiliser les données globales de totals et voteStats
-          const { totals, voteStats, metadata } = result;
-
-          setStats([
-            {
-              id: 1,
-              title: 'Visiteurs Uniques',
-              value: totals.totalActiveUsers,
-              suffix: '',
-              icon: Users,
-              color: 'text-blue-600',
-              bgColor: 'bg-blue-500',
-              description: 'Ce mois-ci',
-            },
-            {
-              id: 2,
-              title: 'Pages Vues',
-              value: totals.totalPageViews,
-              suffix: '',
-              icon: Eye,
-              color: 'text-green-600',
-              bgColor: 'bg-green-500',
-              description: 'Total des vues',
-            },
-            {
-              id: 3,
-              title: 'Temps Moyen',
-              value: Math.round(Number(totals.avgSessionDuration) / 60), // Convertir secondes en minutes
-              suffix: 'min',
-              icon: Clock,
-              color: 'text-purple-600',
-              bgColor: 'bg-purple-500',
-              description: 'Par session',
-            },
-            {
-              id: 4,
-              title: 'Taux de Rebond',
-              value: Math.round(Number(totals.bounceRate)), // Déjà en pourcentage
-              suffix: '%',
-              icon: TrendingUp,
-              color: 'text-orange-600',
-              bgColor: 'bg-orange-500',
-              description: 'En amélioration',
-            },
-            {
-              id: 5,
-              title: 'Votes Totaux',
-              value: voteStats.totalVotes,
-              suffix: '',
-              icon: Vote,
-              color: 'text-red-600',
-              bgColor: 'bg-red-500',
-              description: 'Sur 30 jours',
-            },
-            {
-              id: 6,
-              title: 'Votes Moyens par Jour',
-              value: Math.round(Number(voteStats.avgVotesPerDay)), // Arrondir pour l'animation
-              suffix: '',
-              icon: Vote,
-              color: 'text-pink-600',
-              bgColor: 'bg-pink-500',
-              description: 'Sur 30 jours',
-            },
-          ]);
-
-          // Mettre à jour le fuseau horaire depuis metadata
-          setTimeZone(metadata.timeZone || 'Africa/Lagos');
-        } else {
-          setError('Erreur lors de la récupération des données');
-        }
-      } catch (err) {
-        setError('Une erreur s\'est produite. Vérifiez votre connexion et réessayez.');
-      } finally {
+        const res = await fetch('/api/public/analytics', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data: AnalyticsData = await res.json();
+        setTimeZone(data.metadata?.timeZone || 'Africa/Lagos');
+        setItems([
+          { ...defaultItems[0], target: data.totals?.totalActiveUsers || 0 },
+          { ...defaultItems[1], target: data.totals?.totalPageViews || 0 },
+          { ...defaultItems[2], target: Math.round(Number(data.totals?.avgSessionDuration || 0) / 60) },
+          { ...defaultItems[3], target: Math.round(Number(data.totals?.bounceRate || 0)) },
+          { ...defaultItems[4], target: data.voteStats?.totalVotes || 0 },
+          { ...defaultItems[5], target: Math.round(Number(data.voteStats?.avgVotesPerDay || 0)) },
+        ]);
+      } catch { /* ignore */ } finally {
         setIsLoading(false);
       }
     };
-
-    fetchAnalytics();
+    load();
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="flex items-center space-x-2 text-gray-600">
-          <div className="w-6 h-6 border-2 border-gray-600 border-t-transparent rounded-full animate-spin"></div>
-          <span>Chargement...</span>
-        </div>
-      </div>
+  // IntersectionObserver — on the outer wrapper so it works even before data loads
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setInView(true); },
+      { threshold: 0.15 }
     );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-200 text-center">
-          <p className="text-red-600 text-sm font-medium">{error}</p>
-        </div>
-      </div>
-    );
-  }
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
-    <section className="relative bg-white dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 overflow-hidden">
-      <div className="absolute inset-0 opacity-5">
-        <motion.div
-          className="absolute top-20 left-20 w-96 h-96 bg-blue-500 rounded-full blur-3xl"
-          animate={{
-            x: [0, 100, 0],
-            y: [0, -50, 0],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        />
-        <motion.div
-          className="absolute bottom-20 right-20 w-80 h-80 bg-orange-500 rounded-full blur-3xl"
-          animate={{
-            x: [0, -80, 0],
-            y: [0, 60, 0],
-            scale: [1, 0.9, 1],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        />
-      </div>
+    <>
+      <style>{`
+        .stats-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1px;
+          background: var(--border);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        @media (max-width: 767px) {
+          .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 479px) {
+          .stats-grid { grid-template-columns: 1fr; }
+        }
+        @keyframes pulse-sk {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.4; }
+        }
+        .sk { animation: pulse-sk 1.4s ease-in-out infinite; }
+        @keyframes pulse-dot {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        .live-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+      `}</style>
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          className="text-center mb-8 md:mb-12"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="flex items-center justify-center mb-3">
-            <TrendingUp className="w-6 h-6 text-orange-500 mr-2" />
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-              Nos chiffres
+      <div
+        ref={sectionRef}
+        style={{
+          background: 'var(--blanc)',
+          borderTop: '1px solid var(--border)',
+          borderBottom: '1px solid var(--border)',
+          padding: '4rem 2.5rem',
+        }}
+      >
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+
+          {/* Header */}
+          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+            <div style={{
+              fontSize: '10px', fontWeight: 700, letterSpacing: '3px',
+              textTransform: 'uppercase' as const,
+              color: 'var(--orange)', marginBottom: '10px',
+              fontFamily: "'DM Sans',sans-serif",
+            }}>
+              📈 Performances
+            </div>
+            <h2 style={{
+              fontFamily: "'Bebas Neue',sans-serif",
+              fontSize: 'clamp(32px, 4vw, 48px)',
+              letterSpacing: '2px', color: 'var(--texte)',
+              lineHeight: 0.95, marginBottom: '10px',
+            }}>
+              Nos Chiffres
             </h2>
+            <p style={{
+              fontSize: '13px', color: 'var(--muted)',
+              maxWidth: '340px', margin: '0 auto', lineHeight: 1.65,
+              fontFamily: "'DM Sans',sans-serif",
+            }}>
+              Performances de la plateforme en temps réel
+            </p>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Découvrez les performances de notre site web en temps réel
-          </p>
-        </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {stats.map((stat, index) => (
-            <StatCard key={stat.id} stat={stat} delay={index} />
-          ))}
+          {/* Grid — skeleton or cards */}
+          <div className="stats-grid" style={{ marginBottom: '1.5rem' }}>
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="sk" style={{
+                    background: 'var(--fond)', height: '175px',
+                  }} />
+                ))
+              : items.map((item, i) => (
+                  <Card key={item.label} item={item} idx={i} active={inView} />
+                ))
+            }
+          </div>
+
+          {/* Live badge */}
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '8px',
+              background: 'var(--fond)', border: '1px solid var(--border)',
+              padding: '7px 16px', borderRadius: '100px',
+              fontSize: '11.5px', color: 'var(--muted)',
+              fontFamily: "'DM Sans',sans-serif",
+            }}>
+              <span className="live-dot" style={{
+                width: '7px', height: '7px',
+                background: '#22C55E', borderRadius: '50%',
+                display: 'inline-block',
+              }} />
+              Dernière mise à jour : {liveTime || '…'}
+            </div>
+          </div>
+
         </div>
-
-        <motion.div
-          className="mt-8 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-        >
-          <div className="inline-flex items-center bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl px-4 py-2 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
-            <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse" />
-            <span className="text-xs text-gray-600 dark:text-gray-400">
-              Dernière mise à jour : {new Date().toLocaleTimeString('fr-FR', { timeZone })}
-            </span>
-          </div>
-        </motion.div>
       </div>
-    </section>
+    </>
   );
 };
 
