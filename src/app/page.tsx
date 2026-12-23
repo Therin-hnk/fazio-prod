@@ -1,22 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Head from 'next/head';
 import { Loader2 } from 'lucide-react';
-import CarouselSlide from './components/CarouselSlide';
-import MenuBare from './components/menu';
+import CarouselSlide, { Slide } from './components/CarouselSlide';
 import EventsSection from './components/EventsSection';
 import WebsiteStatsSection from './components/WebsiteStatsSection';
-import driveImageLoader from './lib/driveImageLoader';
 import PublicAdvertissements from './components/PublicAdvertissements';
-
-interface Slide {
-  id: string;
-  title: string;
-  subtitle: string;
-  backgroundImage: string;
-  alt: string;
-}
+import NewYearCountdown from './components/NewYearCountdown';
+import driveImageLoader from './lib/driveImageLoader';
 
 interface RawSlide {
   id: string;
@@ -36,16 +27,15 @@ const HomePage: React.FC = () => {
       setError(null);
       try {
         const response = await fetch('/api/public/events/ongoing/3');
-        if (!response.ok) throw new Error('Erreur lors du chargement des diapositives');
+        if (!response.ok) throw new Error('Erreur lors du chargement des événements en vedette');
         const rawSlides: RawSlide[] = await response.json();
 
-        // Transformer les données brutes en objets Slide
-        const formattedSlides: Slide[] = rawSlides.map((rawSlide, index) => ({
-          id: rawSlide.id, // Générer un ID numérique à partir de l'index
+        const formattedSlides: Slide[] = rawSlides.map((rawSlide) => ({
+          id: rawSlide.id,
           title: rawSlide.name,
-          subtitle: rawSlide.description || 'Découvrez cet événement incroyable',
-          backgroundImage: driveImageLoader({ src: rawSlide.image || '' }), // Utiliser une image par défaut si aucune n'est fournie
-          alt: `${rawSlide.name} - Événement en vedette`,
+          subtitle: rawSlide.description || 'Découvrez cet événement et soutenez vos talents préférés.',
+          backgroundImage: driveImageLoader({ src: rawSlide.image || '' }),
+          alt: `${rawSlide.name} — Événement en vedette`,
         }));
 
         setSlides(formattedSlides);
@@ -59,39 +49,59 @@ const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-x-hidden">
-      <Head>
-        <title>Accueil - Gestion des Émissions</title>
-        <meta name="description" content="Découvrez les meilleurs événements et talents de votre région" />
-      </Head>
-      <MenuBare />
+    <div className="bg-[#FAFAF9] text-[#0A0A0B] overflow-x-hidden">
+      {/* Espace publicitaire en haut */}
       <PublicAdvertissements />
-      <section
-        className="relative h-screen overflow-hidden"
-        role="region"
-        aria-label="Carrousel des événements en vedette"
-      >
+
+      {/* Décompteur animé pour 2027 (période festive) */}
+      <NewYearCountdown />
+
+      {/* Hero plein écran immersif */}
+      <section role="region" aria-label="Événements en vedette">
         {loading ? (
-          <div className="flex justify-center items-center h-full">
-            <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+          <div className="min-h-[420px] sm:min-h-[480px] lg:min-h-[520px] bg-[#0A0A0B] flex flex-col justify-center items-center gap-3 text-white/70">
+            <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+            <span className="text-xs uppercase tracking-[0.2em]">Chargement des événements...</span>
           </div>
         ) : error ? (
-          <div className="flex justify-center items-center h-full text-red-600">
-            <p>{error}</p>
-          </div>
-        ) : slides.length === 0 ? (
-          <div className="flex justify-center items-center h-full text-gray-600 dark:text-gray-400">
-            <p>Aucune diapositive disponible.</p>
-          </div>
+          <CarouselSlide
+            slides={[
+              {
+                id: '',
+                title: 'Révélez les talents et célébrez la culture',
+                subtitle:
+                  'Découvrez les concours artistiques, soutenez vos nominés favoris et vivez des événements d’exception au Bénin.',
+                backgroundImage: '',
+                alt: 'Fazio Prod',
+              },
+            ]}
+          />
         ) : (
-          <CarouselSlide slides={slides} autoPlayDelay={10000} className="h-full" />
+          <CarouselSlide
+            slides={
+              slides.length > 0
+                ? slides
+                : [
+                    {
+                      id: '',
+                      title: 'Révélez les talents et célébrez la culture',
+                      subtitle:
+                        'Découvrez les concours artistiques, soutenez vos nominés favoris et vivez des événements d’exception au Bénin.',
+                      backgroundImage: '',
+                      alt: 'Fazio Prod',
+                    },
+                  ]
+            }
+            autoPlayDelay={7000}
+          />
         )}
       </section>
+
+      {/* Événements : barre de filtres sticky + grille hybride */}
       <EventsSection />
-      {/* <SponsorsPartnersSection /> */}
-      <div className='pb-20'></div>
+
+      {/* Chiffres & Manifeste éditorial */}
       <WebsiteStatsSection />
-      {/* <NewsSection /> */}
     </div>
   );
 };

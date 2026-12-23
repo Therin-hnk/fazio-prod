@@ -1,9 +1,11 @@
-'use client'
+'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import Cookies from 'js-cookie';
 import Swal from 'sweetalert2';
 import { motion } from 'framer-motion';
+import { Mail, Lock, Eye, EyeOff, ArrowLeft, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
 
 const Login = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState<string>('');
@@ -17,7 +19,6 @@ const Login = () => {
   });
   const usernameInputRef = useRef<HTMLInputElement>(null);
 
-  // Focus automatique sur le champ usernameOrEmail au chargement
   useEffect(() => {
     usernameInputRef.current?.focus();
   }, []);
@@ -39,9 +40,10 @@ const Login = () => {
       const res = await response.json();
 
       if (!response.ok) {
+        const msg = res.message || "Échec de l'authentification. Veuillez vérifier vos identifiants.";
         Swal.fire({
           title: res.error || 'Erreur',
-          text: res.message || 'Échec de l\'authentification. Veuillez vérifier vos identifiants.',
+          text: msg,
           icon: 'error',
           position: 'top-end',
           toast: true,
@@ -51,24 +53,28 @@ const Login = () => {
           showCloseButton: true,
           width: '400px',
         });
-        setErrorMessage(res.message || 'Erreur lors de la connexion');
+        setErrorMessage(msg);
       } else {
         const { userId, token, roleName } = res;
 
-        // Stocker le token dans un cookie sécurisé
-        Cookies.set('managerToken', token, { secure: true, sameSite: 'Strict' });
+        Cookies.set('managerToken', token, {
+          secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
+          sameSite: 'Strict',
+        });
 
-        // Stocker le userId et le role dans le Local Storage
         localStorage.setItem('managerId', userId);
         localStorage.setItem('userRole', roleName);
 
-        // Redirection directe vers /manager
         window.location.href = '/dashboard';
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Une erreur s'est produite, veuillez réessayer.";
       Swal.fire({
         title: 'Erreur',
-        text: error.message || 'Une erreur s\'est produite, veuillez réessayer.',
+        text: msg,
         icon: 'error',
         position: 'top-end',
         toast: true,
@@ -78,13 +84,12 @@ const Login = () => {
         showCloseButton: true,
         width: '400px',
       });
-      setErrorMessage(error.message || 'Une erreur s\'est produite, veuillez réessayer.');
+      setErrorMessage(msg);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Validation en temps réel pour les champs vides
   const validateForm = () => {
     if (touched.usernameOrEmail && !usernameOrEmail) {
       return 'Veuillez entrer un identifiant.';
@@ -98,107 +103,192 @@ const Login = () => {
   const validationMessage = validateForm();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 sm:p-6">
-      <motion.div
-        className="bg-white rounded-lg shadow-sm max-w-md w-full p-6 sm:p-8 space-y-4"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <motion.h2
-          className="text-2xl font-bold text-left text-[#1E3A8A] mb-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-        >
-          Se connecter à votre compte
-        </motion.h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="usernameOrEmail" className="block text-[#170645] font-bold mb-2">
-              Email
-            </label>
-            <input
-              ref={usernameInputRef}
-              type="email"
-              id="usernameOrEmail"
-              value={usernameOrEmail}
-              placeholder="Votre identifiant de connexion"
-              onChange={(e) => {
-                setUsernameOrEmail(e.target.value);
-                setTouched((prev) => ({ ...prev, usernameOrEmail: true }));
-              }}
-              onBlur={() => setTouched((prev) => ({ ...prev, usernameOrEmail: true }))}
-              className="w-full border placeholder:text-[#170645] bg-white border-[#E6E6E6] rounded-xl px-4 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200"
-              aria-label="Nom d'utilisateur ou Email"
-              aria-describedby={validationMessage || errorMessage ? 'username-error' : undefined}
-              required
+    <div className="min-h-screen bg-[#FAFAF9] grid grid-cols-1 lg:grid-cols-12 pt-16 lg:pt-[72px]">
+      {/* Left Editorial Brand Panel (Desktop) */}
+      <div className="hidden lg:flex lg:col-span-5 bg-[#0A0A0B] text-white relative overflow-hidden flex-col justify-between p-10 xl:p-14 border-r border-white/10">
+        <div
+          className="pointer-events-none absolute -top-32 -left-24 w-96 h-96 rounded-full bg-orange-500/20 blur-[130px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-[#1d4f96]/25 blur-[130px]"
+          aria-hidden="true"
+        />
+
+        {/* Top Brand + Back Link */}
+        <div className="relative z-10 flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center gap-2.5 group">
+            <img
+              src="/logo.png"
+              alt="Fazio Prod"
+              className="w-10 h-10 object-contain transition-transform duration-300 group-hover:scale-105"
             />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-[#170645] font-bold mb-2">
-              Mot de passe
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                value={password}
-                placeholder="Votre mot de passe"
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setTouched((prev) => ({ ...prev, password: true }));
-                }}
-                onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
-                className="w-full border placeholder:text-[#170645] bg-white border-[#E6E6E6] rounded-xl px-4 py-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200"
-                aria-label="Mot de passe"
-                aria-describedby={validationMessage || errorMessage ? 'password-error' : undefined}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  {showPassword ? (
-                    <path d="M12 4.5C5.25 4.5 1.5 12 1.5 12s3.75 7.5 10.5 7.5 10.5-7.5 10.5-7.5S18.75 4.5 12 4.5zm0 12c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm0-2c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5z" fill="currentColor" />
-                  ) : (
-                    <path d="M3 3l18 18M12 4.5C5.25 4.5 1.5 12 1.5 12s3.75 7.5 10.5 7.5c2.07 0 4-1.07 5.55-2.93l-2.62-2.62C14.12 15.28 13.12 16 12 16c-2.76 0-5-2.24-5-5 0-1.12.31-2.17.86-3.07L3 3zm5.93 5.93C8.38 9.83 8 10.86 8 12c0 2.76 2.24 5 5 5 1.14 0 2.17-.38 3.07-.93l-2.62-2.62C12.28 13.88 11.28 14 10 14c-1.1 0-2-.9-2-2 0-.28.06-.55.15-.82l.78.75z" fill="currentColor" />
-                  )}
-                </svg>
-              </button>
-            </div>
-          </div>
-          {(validationMessage || errorMessage) && (
-            <p
-              id="form-error"
-              className="text-red-800 text-sm text-center"
-              role="alert"
-            >
-              {validationMessage || errorMessage}
-            </p>
-          )}
-          <motion.button
-            type="submit"
-            className="w-full bg-[#1E3A8A] text-white py-3.5 mt-4 rounded-md flex items-center justify-center transition-all duration-200 hover:bg-[#1E3A8A] disabled:bg-[#1E3A8A44] disabled:cursor-not-allowed"
-            disabled={isLoading}
-            aria-label="Se connecter"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            <span className="font-display font-extrabold text-xl tracking-tight text-white">
+              Fazio<span className="text-orange-500">Prod</span>
+            </span>
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white transition-colors"
           >
-            {isLoading ? (
-              <div className="flex items-center space-x-2">
-                <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
-                <span>Connexion en cours...</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Retour au site</span>
+          </Link>
+        </div>
+
+        {/* Center Editorial Copy */}
+        <div className="relative z-10 space-y-5 max-w-md">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90">
+            <ShieldCheck className="w-3.5 h-3.5 text-orange-400" />
+            <span>Administration</span>
+          </div>
+
+          <h1 className="font-display font-extrabold text-4xl xl:text-5xl tracking-tight leading-[1.08]">
+            Pilotez vos <span className="text-orange-500">événements</span> en toute simplicité.
+          </h1>
+
+          <p className="text-sm xl:text-base text-white/70 leading-relaxed">
+            Gérez vos émissions, tournois, nominés, classements en direct et espaces publicitaires depuis une interface centralisée.
+          </p>
+        </div>
+
+        {/* Bottom Copyright */}
+        <div className="relative z-10 text-xs text-white/45">
+          © {new Date().getFullYear()} Fazio Prod — Accès réservé aux administrateurs.
+        </div>
+      </div>
+
+      {/* Right Login Form Area */}
+      <div className="lg:col-span-7 flex flex-col justify-center items-center p-4 sm:p-8 lg:p-12">
+        {/* Mobile Header */}
+        <div className="lg:hidden w-full max-w-md flex items-center justify-between mb-6">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <img src="/logo.png" alt="Fazio Prod" className="w-9 h-9 object-contain" />
+            <span className="font-display font-extrabold text-lg text-[#101828]">
+              Fazio<span className="text-orange-500">Prod</span>
+            </span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475467] hover:text-[#101828]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Retour</span>
+          </Link>
+        </div>
+
+        <motion.div
+          className="bg-white rounded-2xl border border-[#E4E7EC] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.1)] max-w-md w-full p-6 sm:p-9 space-y-6"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+        >
+          <div className="space-y-1.5">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-orange-600">
+              Espace Administrateur
+            </span>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#101828] tracking-tight">
+              Connexion
+            </h2>
+            <p className="text-sm text-[#667085]">
+              Entrez vos identifiants pour accéder au tableau de bord.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Email */}
+            <div className="space-y-1.5">
+              <label htmlFor="usernameOrEmail" className="block text-xs font-semibold uppercase tracking-wider text-[#344054]">
+                Adresse e-mail
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={usernameInputRef}
+                  type="email"
+                  id="usernameOrEmail"
+                  value={usernameOrEmail}
+                  placeholder="admin@fazioprod.com"
+                  onChange={(e) => {
+                    setUsernameOrEmail(e.target.value);
+                    setTouched((prev) => ({ ...prev, usernameOrEmail: true }));
+                  }}
+                  onBlur={() => setTouched((prev) => ({ ...prev, usernameOrEmail: true }))}
+                  className="w-full pl-10 pr-4 py-3 bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl text-sm text-[#101828] placeholder-[#98A2B3] focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all"
+                  aria-label="Adresse e-mail"
+                  aria-describedby={validationMessage || errorMessage ? 'form-error' : undefined}
+                  required
+                />
               </div>
-            ) : (
-              'Se connecter'
+            </div>
+
+            {/* Password */}
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-[#344054]">
+                Mot de passe
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  value={password}
+                  placeholder="••••••••"
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setTouched((prev) => ({ ...prev, password: true }));
+                  }}
+                  onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
+                  className="w-full pl-10 pr-11 py-3 bg-[#F9FAFB] border border-[#E4E7EC] rounded-xl text-sm text-[#101828] placeholder-[#98A2B3] focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all"
+                  aria-label="Mot de passe"
+                  aria-describedby={validationMessage || errorMessage ? 'form-error' : undefined}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#667085] hover:text-[#101828] transition-colors"
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Error Alert */}
+            {(validationMessage || errorMessage) && (
+              <div
+                id="form-error"
+                role="alert"
+                className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] text-xs font-medium text-center"
+              >
+                {validationMessage || errorMessage}
+              </div>
             )}
-          </motion.button>
-        </form>
-      </motion.div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              aria-label="Se connecter"
+              className="w-full inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm py-3.5 rounded-xl shadow-lg shadow-orange-500/20 transition-all duration-200 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Connexion en cours...</span>
+                </>
+              ) : (
+                <>
+                  <span>Se connecter</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+        </motion.div>
+      </div>
     </div>
   );
 };

@@ -58,12 +58,35 @@ export default function EmissionPage() {
     fetchEvent();
   }, [emissionID]);
 
-  if (loading) return <div className='bg-white'>Chargement...</div>;
-  if (error) return <div className='bg-white'>Erreur : {error}</div>;
-  if (!emissionData) return <div className='bg-white'>Aucune donnée disponible</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0A0A0B] flex flex-col items-center justify-center gap-3 text-white/75 pt-20">
+        <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs uppercase tracking-[0.2em]">Chargement de l’événement...</span>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center px-4 pt-20">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-[#E4E7EC] p-8 text-center shadow-sm">
+          <p className="text-sm font-semibold text-[#B42318]">Erreur : {error}</p>
+        </div>
+      </div>
+    );
+  }
+  if (!emissionData) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center px-4 pt-20">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-[#E4E7EC] p-8 text-center shadow-sm">
+          <p className="text-sm font-medium text-[#475467]">Aucune donnée disponible.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className='bg-white'>
+    <div className="bg-[#FAFAF9]">
       <EventComponent
         targetDate={currentPhase?.endDate ? toZonedTime(new Date(currentPhase.endDate), 'Africa/Lagos') : undefined}
         emissionData={emissionData}

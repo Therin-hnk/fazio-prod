@@ -1,102 +1,84 @@
-"use client";
+'use client';
 
-declare global {
-  interface Window {
-    CRISP_WEBSITE_ID: string;
-    $crisp: any[];
-  }
-}
+import { useEffect, useState, useMemo } from 'react';
+import { usePathname } from 'next/navigation';
+import Topbar from './components/Topbar';
+import Sidebar from './components/Sidebar';
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Topbar from "./components/Topbar";
-import Sidebar from "./components/Sidebar";
-import { ReactNode, useMemo } from "react"
-import { usePathname } from "next/navigation"
-
-// Liste des URLs où le header/footer doivent disparaître
-const HIDDEN_LAYOUT_PATHS = [
-  '/dashboard/login',
-]
+const HIDDEN_LAYOUT_PATHS = ['/dashboard/login'];
 
 export default function AuthenticatedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
+  const pathname = usePathname();
 
-  const pathname = usePathname()
-
-  // Détermine dynamiquement si le layout doit être caché
-  const isHiddenLayout = useMemo(() => (
-    HIDDEN_LAYOUT_PATHS.some(path => pathname?.startsWith(path))
-  ), [pathname])
+  const isHiddenLayout = useMemo(
+    () => HIDDEN_LAYOUT_PATHS.some((path) => pathname?.startsWith(path)),
+    [pathname]
+  );
 
   useEffect(() => {
     const checkIfSmallScreen = () => {
-      setIsSmallScreen(window.innerWidth < 1024); // <1024px = tablette ou mobile
+      setIsSmallScreen(window.innerWidth < 1024);
     };
     checkIfSmallScreen();
-    window.addEventListener("resize", checkIfSmallScreen);
-    return () => window.removeEventListener("resize", checkIfSmallScreen);
+    window.addEventListener('resize', checkIfSmallScreen);
+    return () => window.removeEventListener('resize', checkIfSmallScreen);
   }, []);
 
+  if (isHiddenLayout) {
+    return <>{children}</>;
+  }
+
   return (
-    <div className="bg-white h-screen flex flex-col">
-      {/* Topbar */}
-      <div className="fixed top-0 left-0 right-0 h-16 z-30 bg-white">
+    <div className="bg-[#FAFAF9] min-h-screen flex flex-col text-[#101828]">
+      {/* Fixed Dark Topbar */}
+      <div className="fixed top-0 left-0 right-0 h-16 z-30">
         <Topbar
-          onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+          onMenuToggle={() => setSidebarOpen((prev) => !prev)}
           isMobile={isSmallScreen}
         />
       </div>
 
       <div className="flex flex-1 pt-16 overflow-hidden">
         {/* Sidebar */}
-        {
-          !isHiddenLayout &&
-            <div
-              className={`
-              ${isSmallScreen ? "fixed inset-0 z-20" : "fixed"} 
-              ${
-                sidebarOpen || !isSmallScreen
-                  ? "translate-x-0"
-                  : "-translate-x-full"
-              } 
-              w-56 bg-white h-[calc(100vh-4rem)] transition-transform duration-300 ease-in-out
-              lg:translate-x-0
-            `}
-            >
-              <Sidebar onClose={() => setSidebarOpen(false)} />
-            </div>
-        }
+        <aside
+          className={`
+            ${isSmallScreen ? 'fixed inset-y-0 left-0 top-16 z-30' : 'fixed left-0 top-16 z-20'}
+            ${sidebarOpen || !isSmallScreen ? 'translate-x-0' : '-translate-x-full'}
+            w-64 h-[calc(100vh-4rem)] transition-transform duration-300 ease-in-out lg:translate-x-0
+          `}
+        >
+          <Sidebar onClose={() => setSidebarOpen(false)} />
+        </aside>
 
-        {/* Overlay pour mobile/tablette */}
+        {/* Mobile Overlay */}
         {isSmallScreen && sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-50 z-10"
+            className="fixed inset-0 top-16 bg-black/60 backdrop-blur-xs z-20"
             onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
           />
         )}
 
-        {/* Contenu principal avec scroll */}
+        {/* Main Workspace */}
         <main
-          className={`
-          flex-1 overflow-y-auto
-          ${isSmallScreen ? "ml-0" : "ml-56"}
-          transition-all duration-300
-          h-[calc(100vh-4rem)]
-        `}
+          className={`flex-1 flex flex-col min-w-0 overflow-y-auto transition-all duration-300 ${
+            isSmallScreen ? 'ml-0' : 'ml-64'
+          }`}
         >
-          <div className="bg-gray-100 m-2 rounded-lg p-4 min-h-[calc(100%-3rem)]">
+          <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
             {children}
           </div>
-          <div className="bg-white text-sm py-3 w-full text-center sticky bottom-0">
-            © 2025 Fazio-prod. Tous droits réservés
-          </div>
+
+          <footer className="border-t border-[#E4E7EC] bg-white/80 py-3.5 px-6 text-xs text-[#667085] flex items-center justify-between">
+            <span>© {new Date().getFullYear()} Fazio Prod — Espace Administrateur</span>
+            <span className="hidden sm:inline">Gestion des émissions & votes</span>
+          </footer>
         </main>
       </div>
     </div>

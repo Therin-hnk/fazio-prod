@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import PhasesTournoi from './PhasesTournoi';
 import ParticipantsSection from './ParticipantsSection';
+import EventTicketsSection from './EventTicketsSection';
 import { Event, Phase, Tournament } from '@/app/dashboard/types/event';
 import driveImageLoader from '@/app/lib/driveImageLoader';
 import { toZonedTime } from 'date-fns-tz';
@@ -12,8 +13,8 @@ interface CountdownTimerProps {
   targetDate?: Date;
 }
 
-const CountdownTimer: React.FC<CountdownTimerProps> = ({ 
-  targetDate = toZonedTime(new Date('2024-12-31T23:59:59'), 'Africa/Lagos') 
+const CountdownTimer: React.FC<CountdownTimerProps> = ({
+  targetDate = toZonedTime(new Date('2024-12-31T23:59:59'), 'Africa/Lagos')
 }) => {
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -21,8 +22,10 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({
     minutes: 0,
     seconds: 0
   });
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const timer = setInterval(() => {
       const now = toZonedTime(new Date(), 'Africa/Lagos').getTime();
       const distance = targetDate.getTime() - now;
@@ -41,6 +44,21 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({
 
     return () => clearInterval(timer);
   }, [targetDate]);
+
+  if (!mounted) {
+    return (
+      <div className="flex flex-wrap gap-2 sm:gap-3 justify-center" aria-live="polite">
+        {['Jours', 'Heures', 'Minutes', 'Secondes'].map((label) => (
+          <div key={label} className="flex flex-col items-center">
+            <div className="bg-orange-500 text-white px-2 py-2 sm:px-3 sm:py-3 rounded-xl shadow-lg min-w-[50px] sm:min-w-[60px] text-center animate-pulse">
+              <div className="text-sm sm:text-base lg:text-lg font-bold">--</div>
+            </div>
+            <span className="text-white text-xs font-medium mt-1 opacity-90">{label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   const timeUnits = [
     { value: timeLeft.days, label: 'Jours' },
@@ -103,47 +121,71 @@ const EventComponent: React.FC<EventComponentProps> = ({
   const selectedTournament = emissionData.tournaments.find(t => t.id === selectedTournamentId);
 
   return (
-    <div className="bg-white min-h-screen relative overflow-hidden pt-0">
-      <div
-        className="relative w-full h-[500px] sm:h-[600px] lg:h-[700px] flex items-center justify-center text-white"
-      >
+    <div className="bg-[#FAFAF9] min-h-screen relative overflow-hidden">
+      {/* Hero Émission (Shine a Light immersion + Zekin badges) */}
+      <div className="relative w-full min-h-[500px] sm:min-h-[580px] lg:min-h-[640px] flex items-center justify-center text-white bg-[#0A0A0B] pt-24 pb-16">
         {emissionData.image && (
           <img
             src={driveImageLoader({ src: emissionData.image })}
-            alt="Image de l’émission"
-            className="object-cover object-center-center brightness-50 w-full h-full absolute inset-0"
+            alt={emissionData.name}
+            className="object-cover object-center w-full h-full absolute inset-0 opacity-50"
           />
         )}
-        <div className="absolute inset-0 bg-black bg-opacity-50"></div>
-        <div className="relative z-10 px-6 text-center max-w-3xl space-y-6">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(10,10,11,0.78) 0%, rgba(16,24,40,0.62) 50%, rgba(10,10,11,0.94) 100%)',
+          }}
+        />
+        <div className="relative z-10 px-4 sm:px-6 text-center max-w-4xl mx-auto space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90">
+            <span>Événement Officiel</span>
+            {emissionData.votePrice > 0 && (
+              <>
+                <span className="w-1 h-1 rounded-full bg-orange-400" />
+                <span className="text-[#F5A524]">{emissionData.votePrice} XOF / vote</span>
+              </>
+            )}
+          </div>
+
+          <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08]">
             {emissionData.name}
           </h1>
-          <p className="text-base sm:text-lg opacity-90">
-            {emissionData.description || ''}
-          </p>
+
+          {emissionData.description && (
+            <p className="text-sm sm:text-base lg:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
+              {emissionData.description}
+            </p>
+          )}
+
           {currentPhase && targetDate && (
-            <div>
-              <p className="text-sm sm:text-base mb-2">Fin de la phase actuelle dans :</p>
+            <div className="pt-2 space-y-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-white/70 font-semibold">
+                Fin de la phase « {currentPhase.name} » dans :
+              </p>
               <CountdownTimer targetDate={targetDate} />
             </div>
           )}
         </div>
       </div>
 
-      <div className="relative z-20 px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-        {/* Menu des tournois */}
-        <div className="mb-8 overflow-x-auto">
-          <div className="flex gap-4 min-w-max">
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+        {/* Billetterie de l'événement */}
+        <EventTicketsSection eventId={emissionData.id} eventName={emissionData.name} />
+
+        {/* Menu des tournois / catégories (Zekin pill bar) */}
+        <div className="mb-10 overflow-x-auto pb-2">
+          <div className="flex gap-2.5 min-w-max">
             {emissionData.tournaments.map(tournament => (
               <button
                 key={tournament.id}
                 onClick={() => setSelectedTournamentId(tournament.id)}
                 className={`
-                  px-4 py-2 rounded-lg text-sm font-medium transition-colors
+                  px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200
                   ${selectedTournamentId === tournament.id
-                    ? 'bg-blue-900 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}
+                    ? 'bg-[#101828] text-white shadow-sm'
+                    : 'bg-white text-[#475467] border border-[#E4E7EC] hover:border-[#101828]/40 hover:text-[#101828]'}
                 `}
                 aria-current={selectedTournamentId === tournament.id ? 'true' : 'false'}
               >

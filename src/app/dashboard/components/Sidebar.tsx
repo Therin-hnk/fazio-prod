@@ -1,70 +1,97 @@
-'use client'
+'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FiX } from 'react-icons/fi';
-import { LayoutDashboard, Tv2, Group, LucideUserPlus2, UserRoundCog, Microchip, UserPenIcon } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Tv2,
+  FolderKanban,
+  Layers,
+  Users,
+  Trophy,
+  Building2,
+  Megaphone,
+  Ticket,
+  UserCog,
+  LogOut,
+  X,
+} from 'lucide-react';
 import Swal from 'sweetalert2';
-import { motion } from 'framer-motion';
 import Cookies from 'js-cookie';
-import { GiRank2 } from 'react-icons/gi';
+
+interface NavItem {
+  label: string;
+  href: string;
+  key: string;
+  icon: (isActive: boolean) => React.ReactNode;
+}
 
 const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const pathname = usePathname();
   const [role, setRole] = useState<string | null>(null);
-  const [allowedNavItems, setAllowedNavItems] = useState<any[]>([]);
+  const [allowedNavItems, setAllowedNavItems] = useState<NavItem[]>([]);
 
-  // Tableau de correspondance des rôles et menus
   const roleNavItems: Record<string, string[]> = {
-    admin: ['dashboard', 'emission', 'tournament', 'participant', 'phase', 'organizations', "advertissements", "classement", "users"],
+    admin: [
+      'dashboard',
+      'emission',
+      'tournament',
+      'participant',
+      'phase',
+      'organizations',
+      'advertissements',
+      'tickets',
+      'classement',
+      'users',
+    ],
   };
 
-  // Liste complète des éléments de navigation
-  const navItems = [
+  const navItems: NavItem[] = [
     {
       label: 'Tableau de bord',
       href: '/dashboard',
       key: 'dashboard',
-      icon: (isActive: boolean) => (
+      icon: (isActive) => (
         <LayoutDashboard
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
     },
     {
-      label: 'Emissions',
+      label: 'Émissions',
       href: '/dashboard/emissions',
       key: 'emission',
-      icon: (isActive: boolean) => (
+      icon: (isActive) => (
         <Tv2
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
     },
     {
-      label: 'Gestion des catégories',
+      label: 'Catégories',
       href: '/dashboard/tournaments',
       key: 'tournament',
-      icon: (isActive: boolean) => (
-        <Group
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <FolderKanban
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
     },
     {
-      label: 'Gestion des Phases',
+      label: 'Phases',
       href: '/dashboard/phases',
       key: 'phase',
-      icon: (isActive: boolean) => (
-        <Group
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <Layers
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
@@ -73,10 +100,10 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       label: 'Participants',
       href: '/dashboard/participants',
       key: 'participant',
-      icon: (isActive: boolean) => (
-        <LucideUserPlus2
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <Users
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
@@ -85,10 +112,10 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       label: 'Classements',
       href: '/dashboard/classements',
       key: 'classement',
-      icon: (isActive: boolean) => (
-        <GiRank2
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <Trophy
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
@@ -97,10 +124,10 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       label: 'Organisations',
       href: '/dashboard/organizations',
       key: 'organizations',
-      icon: (isActive: boolean) => (
-        <UserRoundCog
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <Building2
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
@@ -109,43 +136,50 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       label: 'Publicités',
       href: '/dashboard/advertissements',
       key: 'advertissements',
-      icon: (isActive: boolean) => (
-        <Microchip
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <Megaphone
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
     },
     {
-      label: 'Gestion des utilisateurs',
+      label: 'Tickets & Scan QR',
+      href: '/dashboard/tickets',
+      key: 'tickets',
+      icon: (isActive) => (
+        <Ticket
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Utilisateurs',
       href: '/dashboard/users',
       key: 'users',
-      icon: (isActive: boolean) => (
-        <UserPenIcon
-          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
-          size={20}
+      icon: (isActive) => (
+        <UserCog
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
           aria-hidden="true"
         />
       ),
     },
   ];
 
-  // Initialiser les éléments de navigation au montage
   useEffect(() => {
-    // Fonction pour initialiser les éléments de navigation
-    const initializeNavItems = () => {
-      const currentRole = localStorage.getItem('userRole');
-      const filteredNavItems = currentRole && roleNavItems[currentRole]
+    const currentRole = localStorage.getItem('userRole');
+    const filteredNavItems =
+      currentRole && roleNavItems[currentRole]
         ? navItems.filter((item) => roleNavItems[currentRole].includes(item.key))
         : [];
-      setRole(currentRole);
-      setAllowedNavItems(filteredNavItems);
-    };
-    initializeNavItems();
+    setRole(currentRole);
+    setAllowedNavItems(filteredNavItems);
   }, []);
 
-  // Vérifier l'authentification
   useEffect(() => {
     const token = Cookies.get('managerToken');
     if (!token && pathname !== '/dashboard/login') {
@@ -169,7 +203,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       localStorage.removeItem('managerId');
       localStorage.removeItem('userRole');
       window.location.href = '/dashboard/login';
-    } catch (error) {
+    } catch {
       Swal.fire({
         title: 'Erreur',
         text: 'Échec de la déconnexion. Veuillez réessayer.',
@@ -184,88 +218,72 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
     }
   };
 
-  // Si aucun rôle ou rôle non reconnu, afficher un message
   if (!role || !roleNavItems[role]) {
     return (
-      <div className="w-56 bg-white fixed left-0 top-16 h-[calc(100vh-4rem)] lg:relative lg:top-0 lg:h-full flex items-center justify-center">
-        <p className="text-gray-600 text-sm text-center">Accès non autorisé. Veuillez vous reconnecter.</p>
+      <div className="w-64 h-full bg-[#0A0A0B] border-r border-white/10 flex items-center justify-center p-6">
+        <p className="text-white/60 text-xs text-center leading-relaxed">
+          Accès non autorisé. Veuillez vous reconnecter.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="w-56 bg-white flex flex-col fixed left-0 top-16 h-[calc(100vh-4rem)] md:h-full lg:relative lg:top-0 lg:h-full lg:pt-0">
-      {/* Bouton de fermeture pour mobile */}
-      <div className="lg:hidden flex justify-end p-4">
+    <div className="w-64 h-full bg-[#0A0A0B] border-r border-white/10 flex flex-col text-white">
+      {/* Mobile Close */}
+      <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">
+          Navigation
+        </span>
         <button
+          type="button"
           onClick={onClose}
-          className="text-gray-500 hover:text-[#1E3A8A] transition-colors"
+          className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
           aria-label="Fermer la barre de navigation"
         >
-          <FiX size={24} />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Contenu principal de la sidebar */}
-      <nav className="flex-1 flex flex-col p-4 overflow-y-auto mt-2" role="navigation" aria-label="Menu principal">
-        <div className="flex-1 flex flex-col gap-3">
-          {allowedNavItems.map((item) => {
-            const isActive = pathname === item.href;
+      {/* Navigation Links */}
+      <nav
+        className="flex-1 overflow-y-auto px-3 py-5 space-y-1"
+        role="navigation"
+        aria-label="Menu principal"
+      >
+        {allowedNavItems.map((item) => {
+          const isActive = pathname === item.href;
 
-            return (
-              <motion.div
-                key={item.href}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                <a
-                  href={item.href}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#1E3A8A] to-red-400 text-white font-semibold'
-                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                  }`}
-                  aria-label={`Naviguer vers ${item.label}`}
-                >
-                  <span className="text-lg bg-white rounded-md p-2">{item.icon(isActive)}</span>
-                  <span className="text-sm">{item.label}</span>
-                </a>
-              </motion.div>
-            );
-          })}
-        </div>
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onClose}
+              aria-label={`Naviguer vers ${item.label}`}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                isActive
+                  ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20 font-semibold'
+                  : 'text-white/70 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <span className="flex-shrink-0">{item.icon(isActive)}</span>
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
-      {/* Section de déconnexion */}
-      <div className="p-4">
-        <motion.button
+      {/* Logout Button */}
+      <div className="p-3 border-t border-white/10">
+        <button
+          type="button"
           onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border border-[#1E3A8A] text-[#1E3A8A] rounded-lg hover:bg-red-50 transition-colors duration-200"
           aria-label="Se déconnecter"
-          role="button"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white/80 hover:text-white bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 transition-all duration-200"
         >
-          <svg
-            width="15"
-            height="20"
-            viewBox="0 0 15 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path
-              d="M6.12124 1C10.4726 1 14 5.02944 14 10C14 14.9706 10.4726 19 6.12125 19M4.1515 13.6L1 10M1 10L4.1515 6.4M1 10H10.8484"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <LogOut className="w-4 h-4" />
           <span>Déconnexion</span>
-        </motion.button>
+        </button>
       </div>
     </div>
   );

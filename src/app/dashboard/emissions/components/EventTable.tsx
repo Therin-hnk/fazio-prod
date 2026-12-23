@@ -1,8 +1,9 @@
 'use client';
 
 import { memo, useState } from 'react';
+import Link from 'next/link';
 import { Event } from '../../types/event';
-import { Edit2, Trash2, Calendar, Eye } from 'lucide-react';
+import { Edit2, Trash2, Calendar, Eye, Ticket } from 'lucide-react';
 import { fr } from 'date-fns/locale';
 import { format } from 'date-fns';
 
@@ -178,6 +179,14 @@ function EventTable({ events, onEdit, onDelete, onViewDetails, onSelectEvents, i
                       >
                         <Eye className="h-4 w-4 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
                       </button>
+                      <Link
+                        href={`/dashboard/tickets?eventId=${event.id}`}
+                        className="p-2 text-orange-600 hover:text-orange-800 hover:bg-orange-50 rounded-lg transition-all duration-200 group"
+                        title="Gérer les tickets"
+                        aria-label={`Gérer les tickets de l'événement ${event.name}`}
+                      >
+                        <Ticket className="h-4 w-4 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
+                      </Link>
                     </div>
                   </td>
                 </tr>

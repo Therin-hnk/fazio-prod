@@ -69,22 +69,23 @@ export default function ContactPage() {
   const fazioPropMapUrl =
     "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3376.6889378846695!2d2.3698829999999997!3d6.3570020000000005!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNsKwMjEnMjUuMiJOIDLCsDIyJzExLjYiRQ!5e1!3m2!1sfr!2sbj!4v1754757681858!5m2!1sfr!2sbj";
   return (
-    <main className="bg-white min-h-screen">
+    <div className="bg-[#FAFAF9] min-h-screen">
       <ContactHeaderSection />
       <ContactAdressSection
         contactInfo={contactData}
         socialLinks={socialLinksData}
       />
-      <section className="bg-[D1D5DB] p-6 rounded-lg shadow-sm w-full">
+      <section className="bg-[#F4F7FB] py-12 px-4 sm:px-6 lg:px-8 border-t border-[#E4E7EC]">
         <MapIframe
           src={fazioPropMapUrl}
           title="Notre Emplacement"
-          height="500px"
+          address="02 BP 1410 Gbegamey, Cotonou, Bénin"
+          height="460px"
           width="100%"
-          className="w-[90%] max-w-6xl mx-auto"
+          className="max-w-7xl mx-auto"
         />
       </section>
       <ContactFaqSection faqItems={faqData} />
-    </main>
+    </div>
   );
 }

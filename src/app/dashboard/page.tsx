@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react';
-import WebsiteStatsSection from '../components/WebsiteStatsSection';
+import Link from 'next/link';
+import { Loader2, Calendar, Trophy, Vote, CreditCard, Ticket, QrCode } from 'lucide-react';
 
 // Interfaces TypeScript (inchangées, pour référence)
 interface SponsorStats {
@@ -154,18 +155,17 @@ export default function StatsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-orange-500 text-2xl font-semibold animate-pulse">
-          Chargement...
-        </div>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-[#667085]">
+        <Loader2 className="w-7 h-7 animate-spin text-orange-500" />
+        <span className="text-xs uppercase tracking-[0.18em]">Chargement des statistiques...</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-red-500 text-2xl font-semibold animate-bounce">
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="bg-white rounded-2xl border border-[#FECDCA] bg-[#FEF3F2] px-6 py-4 text-sm font-medium text-[#B42318]">
           {error}
         </div>
       </div>
@@ -177,68 +177,82 @@ export default function StatsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8">
-      <style jsx>{`
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        .animate-slide-up {
-          animation: slideUp 0.5s ease-out forwards;
-        }
-        .animate-fade-in {
-          animation: fadeIn 0.3s ease-in forwards;
-        }
-        .hover-scale:hover {
-          transform: scale(1.03);
-          transition: transform 0.2s ease-in-out;
-        }
-        .hover-lift:hover {
-          box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-          transform: translateY(-2px);
-          transition: all 0.2s ease-in-out;
-        }
-      `}</style>
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-orange-600">
+            Vue d’ensemble
+          </span>
+          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#101828] tracking-tight">
+            Tableau de bord administrateur
+          </h1>
+        </div>
 
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold text-gray-900 mb-12 text-center animate-slide-up">
-          Statistiques de la plateforme
-        </h1>
+        <Link
+          href="/dashboard/tickets"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+        >
+          <Ticket className="w-4 h-4" />
+          <span>Billetterie & Scan QR</span>
+          <QrCode className="w-4 h-4" />
+        </Link>
+      </div>
 
-        <WebsiteStatsSection />
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          <div className="bg-orange-500 text-white p-6 rounded-xl shadow-lg hover-scale animate-slide-up">
-            <h2 className="text-xl font-semibold">Événements</h2>
-            <p className="text-3xl font-bold">{stats.eventStats.totalEvents}</p>
-            <p className="text-sm">Total</p>
+      {/* Summary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="bg-white rounded-2xl border border-[#E4E7EC] p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#667085]">Événements</p>
+            <p className="font-display font-extrabold text-3xl text-[#101828] mt-1">
+              {stats.eventStats.totalEvents}
+            </p>
           </div>
-          <div className="bg-orange-500 text-white p-6 rounded-xl shadow-lg hover-scale animate-slide-up" style={{ animationDelay: '0.1s' }}>
-            <h2 className="text-xl font-semibold">Sponsors</h2>
-            <p className="text-3xl font-bold">{stats.sponsorDetails.totalSponsors}</p>
-            <p className="text-sm">Total</p>
-          </div>
-          <div className="bg-orange-500 text-white p-6 rounded-xl shadow-lg hover-scale animate-slide-up" style={{ animationDelay: '0.2s' }}>
-            <h2 className="text-xl font-semibold">Votes</h2>
-            <p className="text-3xl font-bold">{stats.voteStats.totalVotes}</p>
-            <p className="text-sm">Total</p>
+          <div className="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+            <Calendar className="w-5 h-5" />
           </div>
         </div>
+
+        <div className="bg-white rounded-2xl border border-[#E4E7EC] p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#667085]">Tournois</p>
+            <p className="font-display font-extrabold text-3xl text-[#101828] mt-1">
+              {stats.tournamentStats.totalTournaments}
+            </p>
+          </div>
+          <div className="w-11 h-11 rounded-xl bg-[#F2F4F7] text-[#101828] flex items-center justify-center">
+            <Trophy className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-[#E4E7EC] p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#667085]">Votes Totaux</p>
+            <p className="font-display font-extrabold text-3xl text-[#101828] mt-1">
+              {stats.voteStats.totalVotes}
+            </p>
+          </div>
+          <div className="w-11 h-11 rounded-xl bg-[#ECFDF3] text-[#027A48] flex items-center justify-center">
+            <Vote className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-[#E4E7EC] p-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#667085]">Paiements</p>
+            <p className="font-display font-extrabold text-3xl text-[#F5A524] mt-1">
+              {stats.paymentStats.totalAmount}
+            </p>
+            <p className="text-[11px] text-[#667085] mt-0.5">{stats.paymentStats.totalPayments} transactions</p>
+          </div>
+          <div className="w-11 h-11 rounded-xl bg-[#FFFAEB] text-[#B54708] flex items-center justify-center">
+            <CreditCard className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Container */}
+      <div className="space-y-8">
 
         {/* Sponsor Stats */}
         <section className="mb-12 animate-slide-up">

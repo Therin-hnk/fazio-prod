@@ -1,83 +1,102 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import EventCard from './EventCard';
 import { Event } from '../dashboard/types/event';
 
+type StatusFilter = 'all' | 'ongoing' | 'coming' | 'completed';
+
+const FILTER_TABS: { key: StatusFilter; label: string }[] = [
+  { key: 'all', label: 'Tous les événements' },
+  { key: 'ongoing', label: 'En cours' },
+  { key: 'coming', label: 'À venir' },
+  { key: 'completed', label: 'Terminés' },
+];
+
 const EventsSection: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
-  
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   const itemsPerPage = 6;
 
-  // Filtrer les événements en fonction de la recherche
-  const filteredEvents = events.filter((event) =>
-    event.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
-  const paginatedEvents = filteredEvents.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
   useEffect(() => {
-    const fetchSlides = async () => {
+    const fetchEvents = async () => {
       setLoading(true);
       setError(null);
       try {
         const response = await fetch('/api/public/events');
-        if (!response.ok) throw new Error('Erreur lors du chargement des diapositives');
+        if (!response.ok) throw new Error('Erreur lors du chargement des événements');
         const eventsList: Event[] = await response.json();
-
         setEvents(eventsList);
-        
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Une erreur est survenue');
       } finally {
         setLoading(false);
       }
     };
-    fetchSlides();
+    fetchEvents();
   }, []);
 
+  const filteredEvents = useMemo(() => {
+    return events.filter((event) => {
+      const matchesStatus = statusFilter === 'all' || event.status === statusFilter;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        event.name.toLowerCase().includes(q) ||
+        (event.location && event.location.toLowerCase().includes(q));
+      return matchesStatus && matchesSearch;
+    });
+  }, [events, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / itemsPerPage));
+  const paginatedEvents = filteredEvents.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   return (
-    <section id='events' className="relative py-16 pt-20 bg-white overflow-hidden" role="region" aria-label="Liste des événements">
-      {/* Background Wave */}
-      <div className="absolute top-0 w-full mt-[-30px] inset-0 opacity-1 dark:opacity-40">
-        <svg className="top-0" viewBox="0 0 1440 800" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0,400 C480,300 960,500 1440,400 L1440,800 L0,800 Z" fill="#F97316" />
-          <path d="M0,500 C480,400 960,600 1440,500 L1440,800 L0,800 Z" fill="#F97316" />
-          <path d="M0,600 C480,500 960,700 1440,600 L1440,800 L0,800 Z" fill="#F97316" />
-        </svg>
-      </div>
+    <section
+      id="events"
+      className="bg-white text-[#101828]"
+      role="region"
+      aria-label="Liste des événements"
+    >
+      {/* Zekin-inspired Sticky Filter & Search Bar */}
+      <div className="sticky top-16 lg:top-[72px] z-30 bg-white/95 backdrop-blur-md border-b border-[#E4E7EC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          {/* Pill Filters */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+            {FILTER_TABS.map((tab) => {
+              const active = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(tab.key);
+                    setCurrentPage(1);
+                  }}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                    active
+                      ? 'bg-[#101828] text-white shadow-sm'
+                      : 'bg-white text-[#475467] border border-[#E4E7EC] hover:border-[#101828]/40 hover:text-[#101828]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Titre */}
-        <motion.h2 
-          className="text-1xl sm:text-3xl md:text-3xl font-bold text-center mb-8 md:mb-9 text-[#000000aa]"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          Nos Événements
-        </motion.h2>
-
-        {/* Barre de recherche */}
-        <motion.div 
-          className="max-w-2xl mx-auto mb-8 md:mb-12"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <div className="flex items-center bg-white dark:bg-gray-800/80 backdrop-blur-sm border-2 border-gray-200 dark:border-gray-600 rounded-2xl overflow-hidden transition-all duration-300">
-            <Search className="w-6 h-6 mx-4 text-gray-400 dark:text-gray-500" />
+          {/* Search Input */}
+          <div className="relative w-full md:w-80 flex-shrink-0">
+            <Search className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Rechercher un événement..."
@@ -86,126 +105,94 @@ const EventsSection: React.FC = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full py-3 px-3 bg-transparent text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none text-lg"
-              aria-label="Rechercher un événement par titre"
+              className="w-full pl-10 pr-4 py-2 rounded-full border border-[#E4E7EC] bg-[#F9FAFB] focus:bg-white focus:border-orange-500 focus:outline-none text-sm text-[#101828] placeholder-[#667085] transition-colors"
+              aria-label="Rechercher un événement"
             />
           </div>
-        </motion.div>
-
-        {/* Grille des cartes */}
-        <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 md:gap-8 lg:gap-10"
-          initial="hidden"
-          animate="visible"
-          variants={{
-            visible: { transition: { staggerChildren: 0.1 } },
-          }}
-        >
-          {paginatedEvents.length > 0 ? (
-            paginatedEvents.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))
-          ) : (
-            <motion.p 
-              className="text-center text-gray-600 dark:text-gray-400 col-span-full text-xl"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              Aucun événement trouvé.
-            </motion.p>
-          )}
-        </motion.div>
-
-        {/* Pagination moderne et attrayante */}
-{totalPages > 1 && (
-  <motion.div 
-    className="mt-12 md:mt-16 flex justify-center"
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5, delay: 0.3 }}
-  >
-    <div className="flex items-center space-x-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-2xl p-2 shadow-lg border border-gray-200/50 dark:border-gray-700/50">
-      {/* Bouton Précédent */}
-      <motion.button
-        onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-        disabled={currentPage === 1}
-        className="group relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium transition-all duration-300 hover:from-orange-600 hover:to-orange-700 hover:shadow-lg hover:shadow-orange-500/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:shadow-none"
-        whileHover={{ scale: currentPage === 1 ? 1 : 1.05 }}
-        whileTap={{ scale: currentPage === 1 ? 1 : 0.95 }}
-        aria-label="Page précédente"
-      >
-        <svg className="w-5 h-5 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-      </motion.button>
-
-      {/* Pages */}
-      <div className="flex items-center space-x-1 mx-2">
-        {Array.from({ length: totalPages }).map((_, index) => {
-          const pageNum = index + 1;
-          const isActive = currentPage === pageNum;
-          const isNearActive = Math.abs(currentPage - pageNum) <= 1;
-          const shouldShow = totalPages <= 7 || isNearActive || pageNum === 1 || pageNum === totalPages;
-
-          if (!shouldShow && pageNum !== 2 && pageNum !== totalPages - 1) {
-            return pageNum === 2 || pageNum === totalPages - 1 ? (
-              <span key={`dots-${pageNum}`} className="px-2 py-2 text-gray-400 dark:text-gray-500 font-medium">
-                ...
-              </span>
-            ) : null;
-          }
-
-          return (
-            <motion.button
-              key={pageNum}
-              onClick={() => setCurrentPage(pageNum)}
-              className={`relative w-12 h-12 rounded-xl font-semibold transition-all duration-300 ${
-                isActive
-                  ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25'
-                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-orange-600 dark:hover:text-orange-400'
-              }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              aria-label={`Aller à la page ${pageNum}`}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              {isActive && (
-                <motion.div
-                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600"
-                  layoutId="activePageBg"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">{pageNum}</span>
-            </motion.button>
-          );
-        })}
+        </div>
       </div>
 
-      {/* Bouton Suivant */}
-      <motion.button
-        onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-        disabled={currentPage === totalPages}
-        className="group relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium transition-all duration-300 hover:from-orange-600 hover:to-orange-700 hover:shadow-lg hover:shadow-orange-500/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:shadow-none"
-        whileHover={{ scale: currentPage === totalPages ? 1 : 1.05 }}
-        whileTap={{ scale: currentPage === totalPages ? 1 : 0.95 }}
-        aria-label="Page suivante"
-      >
-        <svg className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </motion.button>
-    </div>
+      {/* Main Container with Shine a Light negative space */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+        {/* Editorial Heading */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 lg:mb-12">
+          <div className="space-y-2">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.22em] text-orange-600">
+              Événements & Concours
+            </span>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#101828] tracking-tight">
+              Nos Événements
+            </h2>
+          </div>
+          <p className="text-sm sm:text-base text-[#475467] max-w-md">
+            Explorez les compétitions en cours, découvrez les talents nominés et participez au classement officiel.
+          </p>
+        </div>
 
-    {/* Indicateur de page (optionnel) */}
-    <div className="absolute mt-20 flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-      <span>Page {currentPage} sur {totalPages}</span>
-      <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
-      <span>{filteredEvents.length} événement{filteredEvents.length > 1 ? 's' : ''}</span>
-    </div>
-  </motion.div>
-)}
+        {/* Grid */}
+        {loading ? (
+          <div className="py-20 flex flex-col items-center justify-center gap-3 text-[#667085]">
+            <Loader2 className="w-7 h-7 animate-spin text-orange-500" />
+            <span className="text-sm">Chargement des événements...</span>
+          </div>
+        ) : error ? (
+          <div className="py-16 text-center rounded-2xl border border-[#E4E7EC] bg-[#F9FAFB] text-[#B42318] text-sm font-medium">
+            {error}
+          </div>
+        ) : paginatedEvents.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {paginatedEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        ) : (
+          <div className="py-16 text-center rounded-2xl border border-[#E4E7EC] bg-[#F9FAFB] space-y-2">
+            <p className="text-base font-semibold text-[#101828]">Aucun événement trouvé</p>
+            <p className="text-sm text-[#667085]">
+              Essayez de modifier votre recherche ou de réinitialiser les filtres.
+            </p>
+          </div>
+        )}
+
+        {/* Pagination (Zekin style) */}
+        {totalPages > 1 && (
+          <div className="mt-12 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              aria-label="Page précédente"
+              className="w-9 h-9 rounded-full border border-[#E4E7EC] flex items-center justify-center text-[#344054] hover:border-[#101828] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => setCurrentPage(page)}
+                className={`w-9 h-9 rounded-full text-sm font-semibold transition-colors ${
+                  currentPage === page
+                    ? 'bg-orange-500 text-white shadow-sm'
+                    : 'text-[#475467] hover:bg-[#F2F4F7]'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              aria-label="Page suivante"
+              className="w-9 h-9 rounded-full border border-[#E4E7EC] flex items-center justify-center text-[#344054] hover:border-[#101828] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

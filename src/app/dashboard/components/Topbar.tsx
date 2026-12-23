@@ -1,17 +1,7 @@
-// app/components/Header.tsx
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import { FiMenu, FiX } from "react-icons/fi";
-import { usePathname } from "next/navigation";
-
-interface UserProfile {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phoneNumber: string;
-}
+import Link from 'next/link';
+import { Menu, ExternalLink } from 'lucide-react';
 
 interface TopbarProps {
   onMenuToggle: () => void;
@@ -19,54 +9,50 @@ interface TopbarProps {
 }
 
 export default function Topbar({ onMenuToggle, isMobile }: TopbarProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
-  const [isFetching, setIsFetching] = useState(true);
-  const [profile, setProfile] = useState<UserProfile>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phoneNumber: "",
-  });
-  const [profileBackup, setProfileBackup] = useState<UserProfile>({ ...profile });
-  const isActive = pathname === '/notifications';
-  const handleMenuClick = () => {
-    setMenuOpen(false);
-  };
-  useEffect(() => {
-    
-  }, []);
-
   return (
-    <nav className="sticky flex justify-between items-center w-full top-0 mx-auto bg-white backdrop-blur-lg z-50 h-16">
-      {/* Partie gauche avec logo */}
-      <div
-        className="flex h-full pe-2 w-full"
-      >
-        <div
-          className="flex bg-[#1E3A8A] w-full py-1"
-        >
-          <div className="flex">
-            {/* Bouton menu pour mobile seulement */}
-            { isMobile && (
-              <button 
-                onClick={onMenuToggle}
-                className="border-r border-l-white w-[32px] pe-14"
-              >
-                <FiMenu className="text-white text-2xl" />
-              </button>
-            )}
-            
-            <img
-              width={96}
-              height={96}
-              src="/logo/logo1.png"
-              alt="Fazio-prod logo"
-              className="ml-4 ps-5 w-[120px] py-1 object-contain"
-            />
+    <header className="w-full h-16 bg-[#0A0A0B] border-b border-white/10 px-4 sm:px-6 flex items-center justify-between text-white">
+      {/* Left: Mobile toggle + Brand */}
+      <div className="flex items-center gap-3">
+        {isMobile && (
+          <button
+            type="button"
+            onClick={onMenuToggle}
+            aria-label="Ouvrir le menu"
+            className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 border border-white/15 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
+
+        <Link href="/dashboard" className="flex items-center gap-2.5 group">
+          <img
+            src="/logo.png"
+            alt="Fazio Prod"
+            className="w-9 h-9 object-contain transition-transform duration-300 group-hover:scale-105"
+          />
+          <div className="flex items-center gap-2">
+            <span className="font-display font-extrabold text-lg tracking-tight text-white">
+              Fazio<span className="text-orange-500">Prod</span>
+            </span>
+            <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-[10px] font-semibold uppercase tracking-[0.16em] text-orange-400">
+              Admin
+            </span>
           </div>
-        </div>
+        </Link>
       </div>
-    </nav>
+
+      {/* Right: Quick link to public site */}
+      <div className="flex items-center gap-3">
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white bg-white/5 hover:bg-white/10 border border-white/15 transition-colors"
+        >
+          <span>Voir le site</span>
+          <ExternalLink className="w-3.5 h-3.5 text-orange-400" />
+        </Link>
+      </div>
+    </header>
   );
 }
