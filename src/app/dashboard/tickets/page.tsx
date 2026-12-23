@@ -217,6 +217,31 @@ function AdminTicketsContent() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.hasActiveTickets) {
+          const forceConfirm = await Swal.fire({
+            title: 'Catégorie utilisée',
+            text: `${data.error} Voulez-vous forcer la suppression (les tickets associés seront aussi supprimés) ?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#EF4444',
+            confirmButtonText: 'Forcer la suppression',
+            cancelButtonText: 'Annuler',
+          });
+          if (forceConfirm.isConfirmed) {
+            const forceRes = await fetch(`/api/admin/ticket-categories/${cat.id}?force=true`, {
+              method: 'DELETE',
+              headers: getHeaders(),
+            });
+            const forceData = await forceRes.json();
+            if (!forceRes.ok) {
+              Swal.fire({ icon: 'error', title: 'Erreur', text: forceData.error || 'Suppression impossible' });
+              return;
+            }
+            fetchAll();
+            return;
+          }
+          return;
+        }
         Swal.fire({ icon: 'error', title: 'Erreur', text: data.error || 'Suppression impossible' });
         return;
       }

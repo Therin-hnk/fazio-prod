@@ -170,19 +170,28 @@ const ParticipantsSection: React.FC<ParticipantsSectionProps> = ({
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-        {/* Barre de recherche */}
-        <div className="mb-8">
-          <div className="relative max-w-md mx-auto">
+      <div className="py-4">
+        {/* En-tête + Barre de recherche */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-orange-600">
+              Candidats & Nominés
+            </span>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#101828] tracking-tight">
+              Soutenez votre favori
+            </h2>
+          </div>
+
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher un participant..."
-              className="w-full py-3 pl-10 pr-4 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors"
+              className="w-full py-2.5 pl-10 pr-4 bg-white border border-[#E4E7EC] rounded-full text-sm text-[#101828] placeholder-[#667085] focus:border-orange-500 focus:outline-none transition-colors"
               aria-label="Rechercher un participant par nom"
             />
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
           </div>
         </div>
 

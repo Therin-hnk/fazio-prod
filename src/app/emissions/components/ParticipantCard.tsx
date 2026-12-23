@@ -270,21 +270,27 @@ const ParticipantCard: React.FC<ParticipantCardProps> = ({
         </AnimatePresence>
 
         {/* --- IMAGE + VOTES + PARTAGE --- */}
-        <div className="relative h-60 overflow-hidden">
+        <div className="relative h-64 w-full overflow-hidden bg-[#101828]">
           <img
             src={image}
             alt={name}
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm px-3 py-1 rounded-full flex items-center gap-1 hover:scale-105 transition-transform">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
-            </svg> {totalVotes.toLocaleString()}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(10,10,11,0.3) 0%, transparent 45%, rgba(10,10,11,0.55) 100%)',
+            }}
+          />
+          <div className="absolute bottom-3 left-3.5 bg-black/60 backdrop-blur-md border border-white/15 text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5">
+            <Vote className="w-3.5 h-3.5 text-orange-400" />
+            <span>{totalVotes.toLocaleString()} votes</span>
           </div>
-          <div className="absolute top-3 left-3 z-30">
+          <div className="absolute top-3.5 right-3.5 z-30">
             <motion.button
               onClick={() => setShowShareMenu(!showShareMenu)}
-              className="bg-white backdrop-blur-lg text-orange-600 p-2 rounded-full shadow-xl border border-white/20 transition-all duration-300 hover:bg-white/30"
+              className="bg-black/45 hover:bg-orange-500 backdrop-blur-md text-white p-2 rounded-full border border-white/20 transition-all duration-300"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -294,54 +300,49 @@ const ParticipantCard: React.FC<ParticipantCardProps> = ({
         </div>
 
         {/* --- INFOS --- */}
-        <div className="p-5 flex flex-col gap-4">
-          <div className='flex-8'>
-            <h3 className="text-xl font-bold text-gray-900">{name}</h3>
-            <p className="text-gray-600 text-sm line-clamp-2 mt-1">{description}</p>
+        <div className="p-5 flex flex-col flex-grow justify-between gap-4">
+          <div>
+            <h3 className="font-display font-bold text-lg text-[#101828] group-hover:text-orange-600 transition-colors line-clamp-1">
+              {name}
+            </h3>
+            <p className="text-[#475467] text-sm line-clamp-2 mt-1.5 leading-relaxed">
+              {description || 'Découvrez le profil et soutenez ce talent.'}
+            </p>
           </div>
 
           {youtubeLinks.length > 0 && (
-            <div>
-              <button
-                onClick={() => setShowVideoPopup(true)}
-                className="bg-red-100 hover:bg-red-200 text-red-600 text-sm font-medium px-4 py-2 rounded-lg transition"
-              >
-                🎬 Voir toutes les vidéos
-              </button>
-            </div>
+            <button
+              onClick={() => setShowVideoPopup(true)}
+              className="w-full py-2 px-3 rounded-xl border border-[#E4E7EC] hover:border-orange-500 text-[#344054] hover:text-orange-600 text-xs font-semibold transition-colors"
+            >
+              Voir les vidéos ({youtubeLinks.length})
+            </button>
           )}
 
-          <div className="flex gap-3 text-sm">
-            {
-              isAvailable ? (
-                <button
-                  onClick={() => setShowVotePopup(true)}
-                  className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-medium py-2.5 px-2 rounded-lg transition flex items-center justify-center gap-2"
-                >
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
-                  </svg>
-                  <span>Voter</span>
-                </button>
-              ) : (
-                <button
-                  disabled
-                  className="flex-1 bg-gray-300 text-gray-500 font-medium py-2.5 rounded-lg cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  <Vote className="w-4 h-4" />
-                  <span>indisponible</span>
-                </button>
-              )
-            }
-            
+          <div className="flex items-center gap-2.5 pt-2 border-t border-[#F2F4F7]">
+            {isAvailable ? (
+              <button
+                onClick={() => setShowVotePopup(true)}
+                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <Vote className="w-4 h-4" />
+                <span>Voter ({votePrice} XOF)</span>
+              </button>
+            ) : (
+              <button
+                disabled
+                className="flex-1 bg-[#F2F4F7] text-[#98A2B3] text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl cursor-not-allowed flex items-center justify-center gap-1.5"
+              >
+                <Vote className="w-4 h-4" />
+                <span>Indisponible</span>
+              </button>
+            )}
+
             <button
               onClick={() => onLearnMore(id)}
-              className="flex-1 bg-blue-900 hover:bg-blue-600 text-white font-medium py-2.5 rounded-lg transition flex items-center justify-center gap-2"
+              className="px-4 py-2.5 rounded-xl border border-[#E4E7EC] hover:border-[#101828] bg-white text-[#101828] text-xs sm:text-sm font-semibold transition"
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12zm0-10a1 1 0 00-1 1v4a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" />
-              </svg>
-              <span>voir</span>
+              Détails
             </button>
           </div>
         </div>

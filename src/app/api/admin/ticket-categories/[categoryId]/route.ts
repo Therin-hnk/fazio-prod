@@ -50,8 +50,9 @@ export async function DELETE(
     const token = getManagerTokenFromCookies();
     if (!token) return NextResponse.json({ error: "Token non fourni" }, { status: 401 });
 
+    const query = request.nextUrl.searchParams.toString();
     const response = await fetch(
-      `${API_URL}/admin/${userId}/ticket-categories/${params.categoryId}`,
+      `${API_URL}/admin/${userId}/ticket-categories/${params.categoryId}${query ? `?${query}` : ""}`,
       {
         method: "DELETE",
         headers: {
