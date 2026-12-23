@@ -1,6 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
 import getUrlParams from "@/app/lib/get_url_params";
-import getManagerTokenFromCookies from "@/app/lib/get_manager_token_from_cookies";
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +14,8 @@ export async function GET(request: Request) {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${NEXT_PUBLIC_API_KEY}`,
       },
+      cache: "no-store"
     });
-
-    // console.log(response.status, response.statusText);
 
     const responseData = await response.json();
     

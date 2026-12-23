@@ -42,7 +42,6 @@ export default function EventsPage() {
           throw new Error(errorData.message || 'Erreur lors de la récupération des événements.');
         }
         const data = await res.json();
-        console.log(data);
         setEvents(data);
         setFilteredEvents(data);
       } catch (err) {

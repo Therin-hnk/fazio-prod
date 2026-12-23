@@ -27,8 +27,6 @@ function EventDetailsModal({ event, onClose, onAddPhase, onAddParticipantToPhase
       : participant.username || 'N/A';
   };
 
-  console.log('Rendering EventDetailsModal for event:', event);
-
   return (
     <div
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 transition-opacity duration-300"
@@ -41,7 +39,7 @@ function EventDetailsModal({ event, onClose, onAddPhase, onAddParticipantToPhase
         <div className="flex items-center justify-between mb-4 border-b pb-4">
           <h2 id="details-modal-title" className="text-xl font-bold text-gray-900 flex items-center gap-2">
             <Info className="h-6 w-6 text-red-600" aria-hidden="true" />
-            Détails de l'événement : {event.id}
+            {"Détails de l'événement"} : {event.name}
           </h2>
           <button
             onClick={onClose}
@@ -126,13 +124,12 @@ function EventDetailsModal({ event, onClose, onAddPhase, onAddParticipantToPhase
                 >
                   <div className="w-[40px] h-[40px] rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
                     {participant.avatarUrl ? (
-                      <Image
+                      <img
                         src={driveImageLoader({ src: participant.avatarUrl || '' })}
                         alt={`Avatar de ${getParticipantName(participant)}`}
                         className="object-cover w-[40px] h-[40px]"
                         width={20}
                         height={20}
-                        quality={75}
                         loading="lazy"
                       />
                     ) : (
@@ -175,18 +172,18 @@ function EventDetailsModal({ event, onClose, onAddPhase, onAddParticipantToPhase
         </div>
 
         {/* Formulaire pour ajouter une phase */}
-        <AddPhaseForm
+        {/* <AddPhaseForm
           event={event}
           onAddPhase={onAddPhase}
-        />
+        /> */}
 
         {/* Formulaire pour associer des participants à une phase */}
-        {event.tournaments?.[0]?.phases?.length > 0 && (
+        {/* {event.tournaments?.[0]?.phases?.length > 0 && (
           <AddParticipantsToPhaseForm
             event={event}
             onAddParticipantToPhase={onAddParticipantToPhase}
           />
-        )}
+        )} */}
 
         <style jsx global>{`
           @keyframes fade-in {

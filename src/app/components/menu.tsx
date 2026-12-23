@@ -1,23 +1,37 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Home, Search, Calendar, User, Users, Phone, Menu, X, Crown, Trophy } from 'lucide-react';
-import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+
+const HIDDEN_LAYOUT_PATHS = ["/dashboard"];
 
 const MenuBare = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname(); // Récupère l'URL actuelle
+
+  const isHiddenLayout = useMemo(
+    () => HIDDEN_LAYOUT_PATHS.some((path) => pathname?.startsWith(path)),
+    [pathname]
+  );
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
 
   const menuItems = [
-    { icon: Home, label: 'Accueil', href: '/', active: true },
-    { icon: Search, label: 'Événements', href: '/events' },
+    { icon: Home, label: 'Accueil', href: '/' },
+    { icon: Search, label: 'Événements', href: '/#events' },
     { icon: Trophy, label: 'Espace Nominé', href: '/nominee' },
-    { icon: Users, label: 'À propos', href: '/about' },
+    // { icon: Users, label: 'À propos', href: '/about' },
     { icon: Phone, label: 'Contact', href: '/contact' },
   ];
+
+  if(
+    isHiddenLayout
+  ) {
+    return null; // Ne pas afficher le menu si on est sur une page cachée
+  }
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md shadow-lg border-b border-gray-200 font-poppins">
@@ -25,12 +39,13 @@ const MenuBare = () => {
         <div className="flex justify-between items-center h-14 sm:h-16">
           {/* Logo */}
           <div className="flex items-center flex-shrink-0">
-            <Image
-                src="/logo/logo2.png"
-                width={20} height={20}
-                alt='' className='w-[70px] h-[70px] object-contain'
-                unoptimized
-            />
+            <a href='/'>
+              <img
+                  src="/logo/logo2.png"
+                  width={20} height={20}
+                  alt='' className='w-[70px] h-[70px] object-contain'
+              />
+            </a>
           </div>
 
           {/* Desktop Menu */}
@@ -40,13 +55,13 @@ const MenuBare = () => {
                 key={item.label}
                 href={item.href}
                 className={`flex items-center px-3 xl:px-4 py-2 rounded-lg text-sm xl:text-base font-medium transition-all duration-200 hover:bg-gray-100 relative ${
-                  item.active 
+                  pathname === item.href 
                     ? 'text-orange-500 hover:text-orange-600' 
                     : 'text-gray-700 hover:text-orange-500'
                 }`}
               >
                 <item.icon className="w-4 h-4 mr-2" />
-                <span className={item.active ? 'border-b-2 border-orange-500' : ''}>
+                <span className={pathname === item.href ? 'border-b-2 border-orange-500' : ''}>
                   {item.label}
                 </span>
               </a>
@@ -60,29 +75,29 @@ const MenuBare = () => {
                 key={item.label}
                 href={item.href}
                 className={`flex items-center px-2 py-2 rounded-lg text-xs font-medium transition-all duration-200 hover:bg-gray-100 ${
-                  item.active 
+                  pathname === item.href 
                     ? 'text-orange-500 hover:text-orange-600' 
                     : 'text-gray-700 hover:text-orange-500'
                 }`}
                 title={item.label}
               >
-                <item.icon className={`w-4 h-4 ${item.active ? 'border-b-2 border-orange-500' : ''}`} />
+                <item.icon className={`w-4 h-4 ${pathname === item.href ? 'border-b-2 border-orange-500' : ''}`} />
               </a>
             ))}
           </div>
 
           {/* CTA Button Desktop/Tablet */}
           <div className="hidden md:flex items-center">
-            <button className="bg-orange-500 hover:bg-orange-600 text-white px-3 sm:px-4 lg:px-6 py-2 rounded-lg text-sm lg:text-base font-medium transition-colors duration-200 shadow-md hover:shadow-lg">
-              Voter
-            </button>
+            <a href='/dashboard/login' className="bg-orange-500 hover:bg-orange-600 text-white px-3 sm:px-4 lg:px-6 py-2 rounded-lg text-sm lg:text-base font-medium transition-colors duration-200 shadow-md hover:shadow-lg">
+              Espace administrateur
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center space-x-2">
-            <button className="bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-200">
-              Voter
-            </button>
+            <a href='/dashboard/login' className="bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-200">
+              Espace administrateur
+            </a>
             <button
               onClick={toggleMenu}
               className="p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors duration-200"
@@ -105,14 +120,14 @@ const MenuBare = () => {
               key={item.label}
               href={item.href}
               className={`flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200 mb-1 ${
-                item.active 
+                pathname === item.href 
                   ? 'text-orange-500 bg-orange-50 border-l-4 border-orange-500' 
                   : 'text-gray-700 hover:bg-gray-100 hover:text-orange-500'
               }`}
               onClick={() => setIsOpen(false)}
             >
               <item.icon className="w-4 h-4 mr-3" />
-              <span className={item.active ? 'border-b border-orange-500' : ''}>
+              <span className={pathname === item.href ? 'border-b border-orange-500' : ''}>
                 {item.label}
               </span>
             </a>

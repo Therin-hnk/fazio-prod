@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import Link from 'next/link';
 import { FiX } from 'react-icons/fi';
-import { LayoutDashboard, LucideTicketPercent, TicketCheck, Ticket, LucideUsers, BookUserIcon, LucideShoppingCart, BookTemplateIcon, Tv2 } from 'lucide-react';
+import { LayoutDashboard, Tv2, Group, LucideUserPlus2, UserRoundCog, Microchip, UserPenIcon } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { motion } from 'framer-motion';
 import Cookies from 'js-cookie';
+import { GiRank2 } from 'react-icons/gi';
 
 const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const pathname = usePathname();
@@ -16,7 +16,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
 
   // Tableau de correspondance des rôles et menus
   const roleNavItems: Record<string, string[]> = {
-    ADMINISTRATOR: ['dashboard', 'emission'],
+    admin: ['dashboard', 'emission', 'tournament', 'participant', 'phase', 'organizations', "advertissements", "classement", "users"],
   };
 
   // Liste complète des éléments de navigation
@@ -46,11 +46,83 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       ),
     },
     {
+      label: 'Gestion des catégories',
+      href: '/dashboard/tournaments',
+      key: 'tournament',
+      icon: (isActive: boolean) => (
+        <Group
+          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
+          size={20}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Gestion des Phases',
+      href: '/dashboard/phases',
+      key: 'phase',
+      icon: (isActive: boolean) => (
+        <Group
+          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
+          size={20}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
       label: 'Participants',
       href: '/dashboard/participants',
-      key: 'emission',
+      key: 'participant',
       icon: (isActive: boolean) => (
-        <Tv2
+        <LucideUserPlus2
+          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
+          size={20}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Classements',
+      href: '/dashboard/classements',
+      key: 'classement',
+      icon: (isActive: boolean) => (
+        <GiRank2
+          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
+          size={20}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Organisations',
+      href: '/dashboard/organizations',
+      key: 'organizations',
+      icon: (isActive: boolean) => (
+        <UserRoundCog
+          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
+          size={20}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Publicités',
+      href: '/dashboard/advertissements',
+      key: 'advertissements',
+      icon: (isActive: boolean) => (
+        <Microchip
+          className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
+          size={20}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Gestion des utilisateurs',
+      href: '/dashboard/users',
+      key: 'users',
+      icon: (isActive: boolean) => (
+        <UserPenIcon
           className={isActive ? 'text-[#1E3A8A]' : 'text-gray-600'}
           size={20}
           aria-hidden="true"
@@ -59,18 +131,17 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
     },
   ];
 
-  // Fonction pour initialiser les éléments de navigation
-  const initializeNavItems = () => {
-    const currentRole = "ADMINISTRATOR";
-    const filteredNavItems = currentRole && roleNavItems[currentRole]
-      ? navItems.filter((item) => roleNavItems[currentRole].includes(item.key))
-      : [];
-    setRole(currentRole);
-    setAllowedNavItems(filteredNavItems);
-  };
-
   // Initialiser les éléments de navigation au montage
   useEffect(() => {
+    // Fonction pour initialiser les éléments de navigation
+    const initializeNavItems = () => {
+      const currentRole = localStorage.getItem('userRole');
+      const filteredNavItems = currentRole && roleNavItems[currentRole]
+        ? navItems.filter((item) => roleNavItems[currentRole].includes(item.key))
+        : [];
+      setRole(currentRole);
+      setAllowedNavItems(filteredNavItems);
+    };
     initializeNavItems();
   }, []);
 
@@ -96,6 +167,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       });
       document.cookie = 'managerToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
       localStorage.removeItem('managerId');
+      localStorage.removeItem('userRole');
       window.location.href = '/dashboard/login';
     } catch (error) {
       Swal.fire({
@@ -115,14 +187,14 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   // Si aucun rôle ou rôle non reconnu, afficher un message
   if (!role || !roleNavItems[role]) {
     return (
-      <div className="w-56 bg-white h-full fixed left-0 top-16 h-[calc(100vh-4rem)] lg:relative lg:top-0 lg:h-full flex items-center justify-center">
+      <div className="w-56 bg-white fixed left-0 top-16 h-[calc(100vh-4rem)] lg:relative lg:top-0 lg:h-full flex items-center justify-center">
         <p className="text-gray-600 text-sm text-center">Accès non autorisé. Veuillez vous reconnecter.</p>
       </div>
     );
   }
 
   return (
-    <div className="w-56 bg-white flex flex-col h-full fixed left-0 top-16 h-[calc(100vh-4rem)] md:h-full lg:relative lg:top-0 lg:h-full lg:pt-0">
+    <div className="w-56 bg-white flex flex-col fixed left-0 top-16 h-[calc(100vh-4rem)] md:h-full lg:relative lg:top-0 lg:h-full lg:pt-0">
       {/* Bouton de fermeture pour mobile */}
       <div className="lg:hidden flex justify-end p-4">
         <button

@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { FiMenu, FiX } from "react-icons/fi";
 import { usePathname } from "next/navigation";
@@ -58,10 +57,10 @@ export default function Topbar({ onMenuToggle, isMobile }: TopbarProps) {
               </button>
             )}
             
-            <Image
+            <img
               width={96}
               height={96}
-              src="/logo.png"
+              src="/logo/logo1.png"
               alt="Fazio-prod logo"
               className="ml-4 ps-5 w-[120px] py-1 object-contain"
             />

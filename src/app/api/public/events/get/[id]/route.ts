@@ -17,12 +17,10 @@ export async function GET(
         "Content-Type": "application/json",
         "Authorization": `Bearer ${NEXT_PUBLIC_API_KEY}`,
       },
+      cache: "no-store"
     });
 
-    // console.log(response.status, response.statusText);
-
     const responseData = await response.json();
-    // console.log(responseData);
     
     if (!response.ok) {
       return Response.json(

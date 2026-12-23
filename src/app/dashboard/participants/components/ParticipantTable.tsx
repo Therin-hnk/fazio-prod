@@ -51,7 +51,7 @@ function ParticipantTable({
     onDelete(participant);
   };
 
-  const formatDate = (date: string | null): string => {
+  const formatDate = (date: string | null | undefined): string => {
     if (!date) return 'N/A';
     try {
       const dateObj = new Date(date);
