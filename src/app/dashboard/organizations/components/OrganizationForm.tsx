@@ -6,6 +6,7 @@
 import { memo, useState, useCallback } from 'react';
 import { Organization } from '../../types/organization';
 import { CheckCircle, AlertCircle, X, Save, Loader2, Users } from 'lucide-react';
+import R2ImageUpload from '../../components/R2ImageUpload';
 
 interface OrganizationFormProps {
     organization?: Organization;
@@ -157,31 +158,15 @@ function OrganizationForm({ organization, onSubmit, onCancel }: OrganizationForm
                                 </p>
                             )}
                         </div>
-                        <div className="space-y-2">
-                            <label htmlFor="logo" className="block text-sm font-semibold text-gray-700">
-                                Logo (URL)
-                            </label>
-                            <input
-                                id="logo"
-                                type="text"
-                                value={logo}
-                                onChange={(e) => {
-                                    setLogo(e.target.value);
-                                    validateField('logo', e.target.value);
-                                }}
-                                className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 focus:ring-2 focus:ring-red-500 ${validationErrors.logo ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-red-500 hover:border-red-300'
-                                    }`}
-                                placeholder="URL du logo"
-                                aria-invalid={!!validationErrors.logo}
-                                aria-describedby={validationErrors.logo ? 'logo-error' : undefined}
-                            />
-                            {validationErrors.logo && (
-                                <p id="logo-error" className="text-sm text-red-600 flex items-center gap-1">
-                                    <AlertCircle className="h-4 w-4" />
-                                    {validationErrors.logo}
-                                </p>
-                            )}
-                        </div>
+                        <R2ImageUpload
+                            value={logo}
+                            onChange={(val) => {
+                                setLogo(val);
+                                validateField('logo', val);
+                            }}
+                            folder="organizations"
+                            label="Logo (Cloudflare R2 ou URL / ID existant)"
+                        />
                         <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-200">
                             <button
                                 type="button"

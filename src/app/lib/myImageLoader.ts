@@ -1,4 +1,14 @@
-// myImageLoader.ts
 export default function driveImageLoader({ src }: { src: string }) {
-  return `https://drive.google.com/uc?id=${src}&export=view`;
+  if (!src) return '';
+
+  if (
+    src.startsWith('http://') ||
+    src.startsWith('https://') ||
+    src.startsWith('/') ||
+    src.startsWith('data:')
+  ) {
+    return src;
+  }
+
+  return `https://lh3.googleusercontent.com/d/${src}`;
 }

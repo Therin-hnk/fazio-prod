@@ -67,14 +67,18 @@ function AdvertissementDetailsModal({ advertissement, onClose }: AdvertissementD
                         <div>
                             <dt className="text-sm font-medium text-gray-500">Lien</dt>
                             <dd className="mt-1 text-sm text-gray-900">
-                                <a
-                                    href={advertissement.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-blue-600 hover:underline"
-                                >
-                                    {advertissement.link || 'N/A'}
-                                </a>
+                                {advertissement.link ? (
+                                    <a
+                                        href={advertissement.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-600 hover:underline"
+                                    >
+                                        {advertissement.link}
+                                    </a>
+                                ) : (
+                                    'N/A'
+                                )}
                             </dd>
                         </div>
                         <div>

@@ -6,6 +6,7 @@
 import { memo } from 'react';
 import { X, Info, Users } from 'lucide-react';
 import { Organization } from '../../types/organization';
+import driveImageLoader from '@/app/lib/driveImageLoader';
 
 interface OrganizationDetailsModalProps {
   organization: Organization;
@@ -61,7 +62,20 @@ function OrganizationDetailsModal({ organization, onClose }: OrganizationDetails
             </div>
             <div>
               <dt className="text-sm font-medium text-gray-500">Logo</dt>
-              <dd className="mt-1 text-sm text-gray-900">{organization.logo || 'N/A'}</dd>
+              <dd className="mt-2">
+                {organization.logo ? (
+                  <img
+                    src={driveImageLoader({ src: organization.logo })}
+                    alt={organization.lastName}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="w-20 h-20 rounded-xl object-contain bg-white border border-gray-200 p-1"
+                  />
+                ) : (
+                  <span className="text-sm text-gray-500">N/A</span>
+                )}
+              </dd>
             </div>
           </dl>
         </div>

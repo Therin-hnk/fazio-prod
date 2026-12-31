@@ -119,10 +119,11 @@ const EventComponent: React.FC<EventComponentProps> = ({
 
   // Trouver le tournoi sélectionné
   const selectedTournament = emissionData.tournaments.find(t => t.id === selectedTournamentId);
+  const isPureEvent = emissionData.type === 'event';
 
   return (
     <div className="bg-[#FAFAF9] min-h-screen relative overflow-hidden">
-      {/* Hero Émission (Shine a Light immersion + Zekin badges) */}
+      {/* Hero Émission / Événement */}
       <div className="relative w-full min-h-[500px] sm:min-h-[580px] lg:min-h-[640px] flex items-center justify-center text-white bg-[#0A0A0B] pt-24 pb-16">
         {emissionData.image && (
           <img
@@ -140,8 +141,8 @@ const EventComponent: React.FC<EventComponentProps> = ({
         />
         <div className="relative z-10 px-4 sm:px-6 text-center max-w-4xl mx-auto space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90">
-            <span>Événement Officiel</span>
-            {emissionData.votePrice > 0 && (
+            <span>{isPureEvent ? 'Événement Officiel' : 'Émission Officielle'}</span>
+            {!isPureEvent && emissionData.votePrice > 0 && (
               <>
                 <span className="w-1 h-1 rounded-full bg-orange-400" />
                 <span className="text-[#F5A524]">{emissionData.votePrice} XOF / vote</span>
@@ -159,7 +160,7 @@ const EventComponent: React.FC<EventComponentProps> = ({
             </p>
           )}
 
-          {currentPhase && targetDate && (
+          {!isPureEvent && currentPhase && targetDate && (
             <div className="pt-2 space-y-3">
               <p className="text-xs uppercase tracking-[0.18em] text-white/70 font-semibold">
                 Fin de la phase « {currentPhase.name} » dans :
@@ -171,47 +172,50 @@ const EventComponent: React.FC<EventComponentProps> = ({
       </div>
 
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        {/* Billetterie de l'événement */}
+        {/* Billetterie */}
         <EventTicketsSection eventId={emissionData.id} eventName={emissionData.name} />
 
-        {/* Menu des tournois / catégories (Zekin pill bar) */}
-        <div className="mb-10 overflow-x-auto pb-2">
-          <div className="flex gap-2.5 min-w-max">
-            {emissionData.tournaments.map(tournament => (
-              <button
-                key={tournament.id}
-                onClick={() => setSelectedTournamentId(tournament.id)}
-                className={`
-                  px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200
-                  ${selectedTournamentId === tournament.id
-                    ? 'bg-[#101828] text-white shadow-sm'
-                    : 'bg-white text-[#475467] border border-[#E4E7EC] hover:border-[#101828]/40 hover:text-[#101828]'}
-                `}
-                aria-current={selectedTournamentId === tournament.id ? 'true' : 'false'}
-              >
-                {tournament.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Affichage des phases et participants du tournoi sélectionné */}
-        {selectedTournament ? (
+        {/* Tournois & Votes (affichés pour les émissions, ou s'il existe des tournois) */}
+        {(!isPureEvent || emissionData.tournaments.length > 0) && (
           <>
-            <PhasesTournoi
-              currentPhaseId={currentPhase?.id}
-              phases={selectedTournament.phases}
-            />
-            <ParticipantsSection
-              emissionData={{
-                ...emissionData,
-                tournaments: [selectedTournament]
-              }}
-              currentParticipantId={currentParticipantId}
-            />
+            <div className="mb-10 overflow-x-auto pb-2">
+              <div className="flex gap-2.5 min-w-max">
+                {emissionData.tournaments.map(tournament => (
+                  <button
+                    key={tournament.id}
+                    onClick={() => setSelectedTournamentId(tournament.id)}
+                    className={`
+                      px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200
+                      ${selectedTournamentId === tournament.id
+                        ? 'bg-[#101828] text-white shadow-sm'
+                        : 'bg-white text-[#475467] border border-[#E4E7EC] hover:border-[#101828]/40 hover:text-[#101828]'}
+                    `}
+                    aria-current={selectedTournamentId === tournament.id ? 'true' : 'false'}
+                  >
+                    {tournament.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {selectedTournament ? (
+              <>
+                <PhasesTournoi
+                  currentPhaseId={currentPhase?.id}
+                  phases={selectedTournament.phases}
+                />
+                <ParticipantsSection
+                  emissionData={{
+                    ...emissionData,
+                    tournaments: [selectedTournament]
+                  }}
+                  currentParticipantId={currentParticipantId}
+                />
+              </>
+            ) : (
+              !isPureEvent && <p className="text-gray-600 text-sm">Aucun tournoi sélectionné.</p>
+            )}
           </>
-        ) : (
-          <p className="text-gray-600 text-sm">Aucun tournoi sélectionné.</p>
         )}
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, AlertCircle, User, FileText, Hash, Calendar, Image, Lock, Video, Trash2, Plus } from 'lucide-react';
+import R2ImageUpload from '../../components/R2ImageUpload';
 
 // Types simulés pour la démo
 interface Participant {
@@ -374,36 +375,16 @@ function ParticipantForm({ participant, events, onSubmit, onClose }: Participant
                   )}
                 </div>
 
-                {/* Avatar URL */}
-                <div className="group">
-                  <label htmlFor="avatarUrl" className="block text-sm font-medium text-gray-700 mb-2">
-                    {"URL de l'avatar"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="avatarUrl"
-                      type="text"
-                      value={avatarUrl}
-                      onChange={(e) => {
-                        setAvatarUrl(e.target.value);
-                        validateField('avatarUrl', e.target.value);
-                      }}
-                      className={`w-full pl-11 pr-4 py-3 rounded-xl border-2 transition-all duration-200 ${
-                        validationErrors.avatarUrl 
-                          ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20' 
-                          : 'border-gray-200 focus:border-red-500 focus:ring-red-500/20 hover:border-gray-300'
-                      } focus:ring-4 focus:outline-none bg-gray-50/50 focus:bg-white`}
-                      placeholder="https://example.com/avatar.jpg"
-                    />
-                    <img className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-red-500 transition-colors" />
-                  </div>
-                  {validationErrors.avatarUrl && (
-                    <p className="mt-2 text-sm text-red-600 flex items-center gap-1">
-                      <AlertCircle className="h-4 w-4" />
-                      {validationErrors.avatarUrl}
-                    </p>
-                  )}
-                </div>
+                {/* Avatar URL / Upload R2 */}
+                <R2ImageUpload
+                  value={avatarUrl}
+                  onChange={(val: string) => {
+                    setAvatarUrl(val);
+                    validateField('avatarUrl', val);
+                  }}
+                  folder="participants"
+                  label="Photo / Avatar (Cloudflare R2 ou URL / ID existant)"
+                />
               </div>
 
               {/* Section vidéos */}

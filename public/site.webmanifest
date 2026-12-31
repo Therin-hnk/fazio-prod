@@ -1,0 +1,16 @@
+{
+  "name": "Fazio Prod",
+  "short_name": "Fazio Prod",
+  "description": "Concours, Émissions et Événements Culturels au Bénin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0B",
+  "theme_color": "#F97316",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

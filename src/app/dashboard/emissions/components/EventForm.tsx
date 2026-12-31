@@ -4,9 +4,11 @@ import { memo, useState, useCallback } from 'react';
 import { Event } from '../../types/event';
 import { Calendar, FileText, CheckCircle, AlertCircle, X, Save, Loader2, Link, MapPin } from 'lucide-react';
 import { GiPriceTag } from 'react-icons/gi';
+import R2ImageUpload from '../../components/R2ImageUpload';
 
 interface EventFormProps {
   event?: Event;
+  eventType?: 'emission' | 'event';
   onSubmit: (data: {
     name: string;
     description?: string;
@@ -18,11 +20,12 @@ interface EventFormProps {
     location?: string;
     status?: string;
     votePrice?: number;
+    type?: 'emission' | 'event';
   }) => Promise<void>;
   onCancel: () => void;
 }
 
-function EventForm({ event, onSubmit, onCancel }: EventFormProps) {
+function EventForm({ event, eventType = 'emission', onSubmit, onCancel }: EventFormProps) {
   const [name, setName] = useState(event?.name || '');
   const [votePrice, setVotePrice] = useState(event?.votePrice || 0);
   const [description, setDescription] = useState(event?.description || '');
@@ -152,9 +155,14 @@ function EventForm({ event, onSubmit, onCancel }: EventFormProps) {
         endDate: isoEndDate,
         location: location.trim() || undefined,
         status,
-        votePrice: votePrice || 100,
+        votePrice: eventType === 'event' ? 0 : votePrice || 100,
+        type: event?.type || eventType,
       });
-      setSuccess(event ? 'Événement modifié avec succès' : 'Événement créé avec succès');
+      setSuccess(
+        event
+          ? `${eventType === 'event' ? 'Événement' : 'Émission'} modifié(e) avec succès`
+          : `${eventType === 'event' ? 'Événement' : 'Émission'} créé(e) avec succès`
+      );
       setValidationErrors({});
       setTimeout(() => onCancel(), 1500);
     } catch (err) {
@@ -186,7 +194,13 @@ function EventForm({ event, onSubmit, onCancel }: EventFormProps) {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white">
-                  {event ? "Modifier l'émission" : "Ajouter une émission"}
+                  {event
+                    ? eventType === 'event'
+                      ? "Modifier l'événement"
+                      : "Modifier l'émission"
+                    : eventType === 'event'
+                      ? 'Ajouter un événement'
+                      : 'Ajouter une émission'}
                 </h2>
                 <p className="text-red-100 text-sm">
                   {event ? 'Mettez à jour les informations' : 'Créez une nouvelle émission'}
@@ -346,37 +360,15 @@ function EventForm({ event, onSubmit, onCancel }: EventFormProps) {
                 + Ajouter une vidéo
               </button>
             </div>
-            <div className="space-y-2">
-              <label htmlFor="image" className="block text-sm font-semibold text-gray-700">
-                Image
-              </label>
-              <div className="relative">
-                <Link className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  id="image"
-                  type="text"
-                  value={image}
-                  onChange={(e) => {
-                    setImage(e.target.value);
-                    validateField('image', e.target.value);
-                  }}
-                  className={`w-full pl-11 pr-4 py-3 border-2 rounded-xl transition-all duration-200 focus:ring-2 focus:ring-red-500 ${
-                    validationErrors.image
-                      ? 'border-red-300 focus:border-red-500'
-                      : 'border-gray-200 focus:border-red-500 hover:border-red-300'
-                  }`}
-                  placeholder="URL de l'image"
-                  aria-invalid={!!validationErrors.image}
-                  aria-describedby={validationErrors.image ? 'image-error' : undefined}
-                />
-              </div>
-              {validationErrors.image && (
-                <p id="image-error" className="text-sm text-red-600 flex items-center gap-1">
-                  <AlertCircle className="h-4 w-4" />
-                  {validationErrors.image}
-                </p>
-              )}
-            </div>
+            <R2ImageUpload
+              value={image}
+              onChange={(val) => {
+                setImage(val);
+                validateField('image', val);
+              }}
+              folder={eventType === 'event' ? 'evenements' : 'emissions'}
+              label="Image (Cloudflare R2 ou URL / ID existant)"
+            />
             <div className="space-y-2">
               <label htmlFor="startDate" className="block text-sm font-semibold text-gray-700">
                 Date de début

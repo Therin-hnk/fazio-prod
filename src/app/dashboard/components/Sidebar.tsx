@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Tv2,
+  Calendar,
   FolderKanban,
   Layers,
   Users,
@@ -36,6 +37,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
     admin: [
       'dashboard',
       'emission',
+      'evenement',
       'tournament',
       'participant',
       'phase',
@@ -66,6 +68,18 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       key: 'emission',
       icon: (isActive) => (
         <Tv2
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Événements',
+      href: '/dashboard/evenements',
+      key: 'evenement',
+      icon: (isActive) => (
+        <Calendar
           className={isActive ? 'text-white' : 'text-white/60'}
           size={18}
           aria-hidden="true"

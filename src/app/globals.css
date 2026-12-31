@@ -185,40 +185,13 @@
 }
 
 /* ----------------------------------------------------------------------------
-   DARK MODE OVERRIDES
+   LIGHT COLOR SCHEME DEFAULT FOR FORM CONTROLS
    ---------------------------------------------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-ink: #FAFAF9;
-    --color-ink-soft: #F5F5F0;
-    --color-ink-muted: #D4D4D8;
-    --color-paper: #0A0A0B;
-    --color-paper-muted: #131316;
-    --color-paper-alt: #1A1A1F;
-    --color-muted: #A1A1AA;
-    --color-border: rgba(250, 250, 249, 0.1);
-    --color-border-strong: rgba(250, 250, 249, 0.18);
-    --glass-bg: rgba(10, 10, 11, 0.72);
-    --glass-bg-strong: rgba(10, 10, 11, 0.88);
-    --glass-bg-dark: rgba(250, 250, 249, 0.55);
-    --glass-bg-dark-strong: rgba(250, 250, 249, 0.75);
-    --glass-border: rgba(250, 250, 249, 0.08);
-    --glass-border-dark: rgba(10, 10, 11, 0.1);
-    --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 32px rgba(0, 0, 0, 0.25);
-    --glass-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.35), 0 16px 48px rgba(0, 0, 0, 0.3);
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.15);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
-    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
-    --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.4), 0 8px 16px rgba(0, 0, 0, 0.3);
-    --shadow-2xl: 0 32px 64px rgba(0, 0, 0, 0.45), 0 12px 24px rgba(0, 0, 0, 0.35);
-    --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.2);
-    --shadow-focus: 0 0 0 3px rgba(249, 115, 22, 0.35);
-    --color-success-bg: rgba(22, 163, 74, 0.2);
-    --color-warning-bg: rgba(245, 158, 11, 0.2);
-    --color-error-bg: rgba(239, 68, 68, 0.2);
-    --color-info-bg: rgba(59, 130, 246, 0.2);
-  }
+input,
+textarea,
+select {
+  color-scheme: light;
+  color: #101828;
 }
 
 /* Force dark mode via class (for manual toggle) */

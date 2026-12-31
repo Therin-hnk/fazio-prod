@@ -517,10 +517,10 @@ function AdminTicketsContent() {
             }}
             className="px-3.5 py-2 rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] text-sm text-[#101828] focus:outline-none focus:border-orange-500"
           >
-            <option value="">Tous les événements</option>
+            <option value="">Toutes les émissions & événements</option>
             {events.map((ev) => (
               <option key={ev.id} value={ev.id}>
-                {ev.name}
+                [{ev.type === 'event' ? 'Événement' : 'Émission'}] {ev.name}
               </option>
             ))}
           </select>
@@ -952,10 +952,10 @@ function AdminTicketsContent() {
                     onChange={(e) => setCatForm({ ...catForm, eventId: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E7EC] text-sm"
                   >
-                    <option value="">Sélectionner un événement</option>
+                    <option value="">Sélectionner une émission ou un événement</option>
                     {events.map((ev) => (
                       <option key={ev.id} value={ev.id}>
-                        {ev.name}
+                        [{ev.type === 'event' ? 'Événement' : 'Émission'}] {ev.name}
                       </option>
                     ))}
                   </select>

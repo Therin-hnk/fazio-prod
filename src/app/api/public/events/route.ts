@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import getUrlParams from "@/app/lib/get_url_params";
 
 export const dynamic = 'force-dynamic';
@@ -5,10 +6,11 @@ export const dynamic = 'force-dynamic';
 // Base URL de l'API externe
 const{ API_URL, NEXT_PUBLIC_API_KEY } = getUrlParams();
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
 
   try {
-    const response = await fetch(`${API_URL}/public/events`, {
+    const query = request.nextUrl.searchParams.toString();
+    const response = await fetch(`${API_URL}/public/events${query ? `?${query}` : ""}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

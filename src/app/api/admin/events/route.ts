@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // Base URL de l'API externe
 const{ API_URL, APP_API_KEY } = getUrlParams();
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
 
   try {
     const userId = request.headers.get("x-user-id");
@@ -20,7 +20,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Token non fourni" }, { status: 401 });
     }
 
-    const response = await fetch(`${API_URL}/admin/${userId}/events`, {
+    const query = request.nextUrl.searchParams.toString();
+    const response = await fetch(`${API_URL}/admin/${userId}/events${query ? `?${query}` : ""}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

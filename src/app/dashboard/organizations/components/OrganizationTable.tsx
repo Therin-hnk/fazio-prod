@@ -6,6 +6,7 @@
 import { memo, useState } from 'react';
 import { Organization } from '../../types/organization';
 import { Edit2, Trash2, Eye, Users } from 'lucide-react';
+import driveImageLoader from '@/app/lib/driveImageLoader';
 
 interface OrganizationTableProps {
   organizations: Organization[];
@@ -117,7 +118,18 @@ function OrganizationTable({ organizations, onEdit, onDelete, onViewDetails, onS
                     <div className="text-sm font-medium text-gray-900">{org.lastName}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{org.logo ? 'Oui' : 'Non'}</div>
+                    {org.logo ? (
+                      <img
+                        src={driveImageLoader({ src: org.logo })}
+                        alt={org.lastName}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="w-10 h-10 rounded-lg object-contain bg-gray-50 border border-gray-200 p-0.5"
+                      />
+                    ) : (
+                      <span className="text-xs text-gray-400">Aucun</span>
+                    )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900">{org.advertissements.length}</div>

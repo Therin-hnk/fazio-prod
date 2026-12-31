@@ -69,6 +69,7 @@ export interface Event {
   endDate: string | null;
   location: string | null;
   image: string | null;
+  type?: 'emission' | 'event';
   status: 'coming' | 'ongoing' | 'completed' | 'canceled';
   createdAt: string;
   organizer: Organizer | null;

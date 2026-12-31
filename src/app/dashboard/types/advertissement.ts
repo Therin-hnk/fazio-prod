@@ -7,7 +7,7 @@ export interface Advertissement {
   description?: string | null;
   owner: string;
   organizationId: string;
-  link: string;
+  link?: string | null;
   image: string;
   createdAt: string;
   updatedAt: string;

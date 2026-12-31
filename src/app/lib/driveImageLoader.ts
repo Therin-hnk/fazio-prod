@@ -1,8 +1,18 @@
-// myImageLoader.js
-'use client' // If using in a Client Component
+'use client';
 
 export default function driveImageLoader({ src }: { src: string }) {
-    // Assuming 'src' is the Google Drive file ID
-    return `https://lh3.googleusercontent.com/d/${src}`;
-    // return `/images/${src}`;
+  if (!src) return '';
+
+  // Support direct URLs (Cloudflare R2, S3, CDN, local paths, data URIs)
+  if (
+    src.startsWith('http://') ||
+    src.startsWith('https://') ||
+    src.startsWith('/') ||
+    src.startsWith('data:')
+  ) {
+    return src;
+  }
+
+  // Backward compatibility for existing Google Drive file IDs in the database
+  return `https://lh3.googleusercontent.com/d/${src}`;
 }

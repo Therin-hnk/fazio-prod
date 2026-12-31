@@ -4,6 +4,7 @@
 'use client';
 
 import { memo, useState, useCallback, useEffect } from 'react';
+import R2ImageUpload from '../../components/R2ImageUpload';
 import { Advertissement, Organization } from '../../types/advertissement';
 import { CheckCircle, AlertCircle, X, Save, Loader2, Link } from 'lucide-react';
 
@@ -75,9 +76,7 @@ function AdvertissementForm({ advertissement, onSubmit, onCancel }: Advertisseme
                     }
                     break;
                 case 'link':
-                    if (!value.trim()) {
-                        errors.link = "Le lien est requis";
-                    } else if (!isValidUrl(value)) {
+                    if (value && value.trim() && !isValidUrl(value)) {
                         errors.link = "Le lien doit être une URL valide";
                     }
                     break;
@@ -284,7 +283,7 @@ function AdvertissementForm({ advertissement, onSubmit, onCancel }: Advertisseme
                         </div>
                         <div className="space-y-2">
                             <label htmlFor="link" className="block text-sm font-semibold text-gray-700">
-                                Lien *
+                                Lien (optionnel)
                             </label>
                             <input
                                 id="link"
@@ -296,8 +295,7 @@ function AdvertissementForm({ advertissement, onSubmit, onCancel }: Advertisseme
                                 }}
                                 className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 focus:ring-2 focus:ring-red-500 ${validationErrors.link ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-red-500 hover:border-red-300'
                                     }`}
-                                placeholder="Lien de la publicité"
-                                required
+                                placeholder="https://... (optionnel)"
                                 aria-invalid={!!validationErrors.link}
                                 aria-describedby={validationErrors.link ? 'link-error' : undefined}
                             />
@@ -308,32 +306,15 @@ function AdvertissementForm({ advertissement, onSubmit, onCancel }: Advertisseme
                                 </p>
                             )}
                         </div>
-                        <div className="space-y-2">
-                            <label htmlFor="image" className="block text-sm font-semibold text-gray-700">
-                                Image (URL) *
-                            </label>
-                            <input
-                                id="image"
-                                type="text"
-                                value={image}
-                                onChange={(e) => {
-                                    setImage(e.target.value);
-                                    validateField('image', e.target.value);
-                                }}
-                                className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 focus:ring-2 focus:ring-red-500 ${validationErrors.image ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-red-500 hover:border-red-300'
-                                    }`}
-                                placeholder="URL de l'image"
-                                required
-                                aria-invalid={!!validationErrors.image}
-                                aria-describedby={validationErrors.image ? 'image-error' : undefined}
-                            />
-                            {validationErrors.image && (
-                                <p id="image-error" className="text-sm text-red-600 flex items-center gap-1">
-                                    <AlertCircle className="h-4 w-4" />
-                                    {validationErrors.image}
-                                </p>
-                            )}
-                        </div>
+                        <R2ImageUpload
+                            value={image}
+                            onChange={(val) => {
+                                setImage(val);
+                                validateField('image', val);
+                            }}
+                            folder="advertissements"
+                            label="Image publicitaire (Cloudflare R2 ou URL / ID existant) *"
+                        />
                         <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-200">
                             <button
                                 type="button"

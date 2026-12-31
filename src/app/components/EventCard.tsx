@@ -19,6 +19,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
 
   const eventUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/emissions/${event.id}`;
   const imageUrl = driveImageLoader({ src: event.image || '' });
+  const isEvent = event.type === 'event';
   const shareText = `Découvrez "${event.name}" sur Fazio Prod !`;
 
   const handleShare = (platform: string) => {
@@ -142,11 +143,26 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
             </AnimatePresence>
           </div>
 
-          {/* Total Votes Overlay (bottom-left of image) */}
-          <div className="absolute bottom-3 left-3.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-semibold">
-            <Vote className="w-3.5 h-3.5 text-orange-400" />
-            <span>{event.totalVotes || 0} votes</span>
+          {/* Type Pill (Émission vs Événement) */}
+          <div className="absolute top-3.5 left-3.5 z-10">
+            <span
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border backdrop-blur-md ${
+                isEvent
+                  ? 'bg-[#101828]/85 text-white border-white/20'
+                  : 'bg-orange-500/90 text-white border-orange-400/50'
+              }`}
+            >
+              {isEvent ? 'Événement' : 'Émission'}
+            </span>
           </div>
+
+          {/* Total Votes Overlay (only for emissions) */}
+          {!isEvent && (
+            <div className="absolute bottom-3 left-3.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-semibold">
+              <Vote className="w-3.5 h-3.5 text-orange-400" />
+              <span>{event.totalVotes || 0} votes</span>
+            </div>
+          )}
         </div>
 
         {/* Card Body */}
@@ -166,7 +182,10 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
             )}
 
             <p className="text-sm text-[#475467] line-clamp-2 leading-relaxed">
-              {event.description || 'Découvrez les candidats et participez au vote en direct.'}
+              {event.description ||
+                (isEvent
+                  ? 'Découvrez cet événement et réservez vos tickets en ligne.'
+                  : 'Découvrez les candidats et participez au vote en direct.')}
             </p>
           </div>
 
@@ -182,17 +201,21 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
               </button>
             )}
 
-            {/* Zekin-inspired Bottom Action Row: Gold Vote Price + Action Link */}
+            {/* Bottom Action Row */}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-extrabold text-[#F5A524]">
-                {event.votePrice > 0 ? `${event.votePrice} XOF / vote` : 'Vote ouvert'}
-              </span>
+              {isEvent ? (
+                <span className="text-xs font-bold text-[#475467]">Billetterie disponible</span>
+              ) : (
+                <span className="text-xs font-extrabold text-[#F5A524]">
+                  {event.votePrice > 0 ? `${event.votePrice} XOF / vote` : 'Vote ouvert'}
+                </span>
+              )}
 
               <Link
                 href={`/emissions/${event.id}`}
                 className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-orange-600 hover:text-orange-700 transition-colors"
               >
-                <span>Voter / Découvrir</span>
+                <span>{isEvent ? 'Voir / Tickets' : 'Voter / Découvrir'}</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>

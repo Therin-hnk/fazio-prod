@@ -24,6 +24,7 @@ function PublicTicketsContent() {
   const callbackPaymentId = searchParams.get('paymentId');
 
   const [events, setEvents] = useState<EventWithCategories[]>([]);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'emission' | 'event'>('all');
   const [loading, setLoading] = useState(true);
 
   // Selected category for purchase
@@ -162,7 +163,13 @@ function PublicTicketsContent() {
     }
   };
 
-  const eventsWithTickets = events.filter((ev) => ev.categories && ev.categories.length > 0);
+  const eventsWithTickets = events.filter((ev) => {
+    const hasCategories = ev.categories && ev.categories.length > 0;
+    if (!hasCategories) return false;
+    if (typeFilter === 'emission') return ev.type !== 'event';
+    if (typeFilter === 'event') return ev.type === 'event';
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-[#FAFAF9]">
@@ -226,6 +233,27 @@ function PublicTicketsContent() {
 
       {/* Events & Categories List */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
+        {/* Filter Pills: Tous / Émissions / Événements */}
+        <div className="flex items-center gap-2">
+          {[
+            { key: 'all', label: 'Tous les tickets' },
+            { key: 'emission', label: 'Tickets Émissions' },
+            { key: 'event', label: 'Tickets Événements' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setTypeFilter(tab.key as 'all' | 'emission' | 'event')}
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors ${
+                typeFilter === tab.key
+                  ? 'bg-[#101828] text-white'
+                  : 'bg-white text-[#475467] border border-[#E4E7EC] hover:border-[#101828]/40'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
         {/* Return from FedaPay Banner */}
         {(checkingPayment || paymentStatusMsg) && (
           <div className="bg-white rounded-2xl border border-[#E4E7EC] p-6 sm:p-8 text-center space-y-5 shadow-sm">
@@ -303,7 +331,18 @@ function PublicTicketsContent() {
                       />
                     )}
                     <div>
-                      <h2 className="font-display font-bold text-xl text-[#101828]">{event.name}</h2>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            event.type === 'event'
+                              ? 'bg-[#101828] text-white'
+                              : 'bg-orange-100 text-orange-700'
+                          }`}
+                        >
+                          {event.type === 'event' ? 'Événement' : 'Émission'}
+                        </span>
+                        <h2 className="font-display font-bold text-xl text-[#101828]">{event.name}</h2>
+                      </div>
                       {event.location && (
                         <p className="text-xs text-[#667085] mt-0.5">{event.location}</p>
                       )}

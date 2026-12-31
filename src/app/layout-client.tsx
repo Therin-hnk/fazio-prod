@@ -34,10 +34,14 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
     const handleScroll = () => {
       setScrolled(window.scrollY > 36);
       if (pathname === '/') {
-        const eventsEl = document.getElementById('events');
-        if (eventsEl) {
-          const rect = eventsEl.getBoundingClientRect();
-          setActiveHash(rect.top <= 140 ? '#events' : '');
+        const evenementsEl = document.getElementById('evenements');
+        const emissionsEl = document.getElementById('emissions');
+        if (evenementsEl && evenementsEl.getBoundingClientRect().top <= 140) {
+          setActiveHash('#evenements');
+        } else if (emissionsEl && emissionsEl.getBoundingClientRect().top <= 140) {
+          setActiveHash('#emissions');
+        } else {
+          setActiveHash('');
         }
       }
     };
@@ -54,17 +58,21 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
 
   const isNavActive = (href: string) => {
     if (href === '/') {
-      return pathname === '/' && activeHash !== '#events';
+      return pathname === '/' && activeHash !== '#emissions' && activeHash !== '#evenements';
     }
-    if (href === '/#events') {
-      return (pathname === '/' && activeHash === '#events') || Boolean(pathname?.startsWith('/emissions'));
+    if (href === '/#emissions') {
+      return (pathname === '/' && activeHash === '#emissions') || Boolean(pathname?.startsWith('/emissions'));
+    }
+    if (href === '/#evenements') {
+      return pathname === '/' && activeHash === '#evenements';
     }
     return Boolean(pathname?.startsWith(href));
   };
 
   const navLinks = [
     { href: '/', label: 'Accueil' },
-    { href: '/#events', label: 'Événements' },
+    { href: '/#emissions', label: 'Émissions' },
+    { href: '/#evenements', label: 'Événements' },
     { href: '/tickets', label: 'Tickets' },
     { href: '/nominee', label: 'Espace Nominé' },
     { href: '/contact', label: 'Contact' },
@@ -143,7 +151,7 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setActiveHash(link.href === '/#events' ? '#events' : '')}
+                onClick={() => setActiveHash(link.href.startsWith('/#') ? link.href.slice(1) : '')}
                 className={`relative px-3.5 py-2 rounded-lg text-[13px] font-medium uppercase tracking-[0.08em] transition-all duration-200 ${
                   isActive
                     ? 'text-white bg-white/10'
@@ -199,7 +207,7 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
                 key={link.href}
                 href={link.href}
                 onClick={() => {
-                  setActiveHash(link.href === '/#events' ? '#events' : '');
+                  setActiveHash(link.href.startsWith('/#') ? link.href.slice(1) : '');
                   setMobileMenuOpen(false);
                 }}
                 className={`block px-4 py-3 rounded-xl text-sm font-medium uppercase tracking-wider transition-colors ${
@@ -308,8 +316,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#events" className="text-white/75 hover:text-orange-400 transition-colors">
-                  Événements en cours
+                <Link href="/#emissions" className="text-white/75 hover:text-orange-400 transition-colors">
+                  Émissions & Concours
+                </Link>
+              </li>
+              <li>
+                <Link href="/#evenements" className="text-white/75 hover:text-orange-400 transition-colors">
+                  Événements
                 </Link>
               </li>
               <li>

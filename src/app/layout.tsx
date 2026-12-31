@@ -117,18 +117,14 @@ export const metadata: Metadata = {
     ],
   },
   manifest: '/site.webmanifest',
-  themeColor: '#F97316',
-  colorScheme: 'light dark',
 };
 
 /* ----------------------------------------------------------------------------
    VIEWPORT
    ---------------------------------------------------------------------------- */
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAFAF9' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A0A0B' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#FAFAF9',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
