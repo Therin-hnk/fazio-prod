@@ -57,7 +57,7 @@ interface PaymentStats {
     amount: number;
     status: string;
     voteCount: number;
-    tournament: { id: string; name: string };
+    tournament: { id: string; name: string } | null;
   }>;
   totalPayments: number;
   totalAmount: number;
@@ -415,7 +415,7 @@ export default function StatsPage() {
                 <tbody>
                   {stats.paymentStats.data.map((payment, index) => (
                     <tr key={payment.id} className="border-b animate-fade-in" style={{ animationDelay: `${index * 0.05}s` }}>
-                      <td className="p-3">{payment.tournament.name}</td>
+                      <td className="p-3">{payment.tournament?.name || 'Billetterie'}</td>
                       <td className="p-3">{payment.amount}</td>
                       <td className="p-3">{payment.status}</td>
                       <td className="p-3">{payment.voteCount}</td>

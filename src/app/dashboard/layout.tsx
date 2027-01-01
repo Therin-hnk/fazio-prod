@@ -76,7 +76,7 @@ export default function AuthenticatedLayout({
           </div>
 
           <footer className="border-t border-[#E4E7EC] bg-white/80 py-3.5 px-6 text-xs text-[#667085] flex items-center justify-between">
-            <span>© {new Date().getFullYear()} Fazio Prod — Espace Administrateur</span>
+            <span suppressHydrationWarning>© {new Date().getFullYear()} Fazio Prod — Espace Administrateur</span>
             <span className="hidden sm:inline">Gestion des émissions & votes</span>
           </footer>
         </main>

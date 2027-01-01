@@ -14,7 +14,6 @@ import {
   Building2,
   Megaphone,
   Ticket,
-  UserCog,
   LogOut,
   X,
 } from 'lucide-react';
@@ -45,7 +44,6 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       'advertissements',
       'tickets',
       'classement',
-      'users',
     ],
   };
 
@@ -164,18 +162,6 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       key: 'tickets',
       icon: (isActive) => (
         <Ticket
-          className={isActive ? 'text-white' : 'text-white/60'}
-          size={18}
-          aria-hidden="true"
-        />
-      ),
-    },
-    {
-      label: 'Utilisateurs',
-      href: '/dashboard/users',
-      key: 'users',
-      icon: (isActive) => (
-        <UserCog
           className={isActive ? 'text-white' : 'text-white/60'}
           size={18}
           aria-hidden="true"
