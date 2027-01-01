@@ -14,9 +14,17 @@ interface IssuedTicket {
 export default function EventTicketsSection({
   eventId,
   eventName,
+  eventImage,
+  eventType,
+  location,
+  startDate,
 }: {
   eventId: string;
   eventName: string;
+  eventImage?: string | null;
+  eventType?: string | null;
+  location?: string | null;
+  startDate?: string | null;
 }) {
   const [categories, setCategories] = useState<TicketCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -209,6 +217,10 @@ export default function EventTicketsSection({
                         size={180}
                         ticketInfo={{
                           eventName,
+                          eventImage,
+                          eventType,
+                          location,
+                          startDate,
                           categoryName: selectedCat?.name,
                           price: selectedCat?.price,
                           buyerName: buyerName || undefined,

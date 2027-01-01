@@ -65,7 +65,7 @@ const Login = () => {
         localStorage.setItem('managerId', userId);
         localStorage.setItem('userRole', roleName);
 
-        window.location.href = '/dashboard';
+        window.location.href = roleName === 'scanner' ? '/scan' : '/dashboard';
       }
     } catch (error: unknown) {
       const msg =

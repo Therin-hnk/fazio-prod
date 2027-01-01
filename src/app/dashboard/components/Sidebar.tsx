@@ -15,6 +15,7 @@ import {
   Megaphone,
   Ticket,
   ScanLine,
+  UserCheck,
   LogOut,
   X,
 } from 'lucide-react';
@@ -45,6 +46,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       'advertissements',
       'tickets',
       'scan',
+      'scanners',
       'classement',
     ],
   };
@@ -182,6 +184,18 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
         />
       ),
     },
+    {
+      label: 'Contrôleurs',
+      href: '/dashboard/scanners',
+      key: 'scanners',
+      icon: (isActive) => (
+        <UserCheck
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
+          aria-hidden="true"
+        />
+      ),
+    },
   ];
 
   useEffect(() => {
@@ -198,6 +212,11 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
     const token = Cookies.get('managerToken');
     if (!token && pathname !== '/dashboard/login') {
       window.location.href = '/dashboard/login';
+      return;
+    }
+    const currentRole = localStorage.getItem('userRole');
+    if (currentRole === 'scanner') {
+      window.location.href = '/scan';
     }
   }, [pathname]);
 

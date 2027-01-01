@@ -173,7 +173,14 @@ const EventComponent: React.FC<EventComponentProps> = ({
 
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         {/* Billetterie */}
-        <EventTicketsSection eventId={emissionData.id} eventName={emissionData.name} />
+        <EventTicketsSection
+          eventId={emissionData.id}
+          eventName={emissionData.name}
+          eventImage={emissionData.image}
+          eventType={emissionData.type}
+          location={emissionData.location}
+          startDate={emissionData.startDate}
+        />
 
         {/* Tournois & Votes (affichés pour les émissions, ou s'il existe des tournois) */}
         {(!isPureEvent || emissionData.tournaments.length > 0) && (

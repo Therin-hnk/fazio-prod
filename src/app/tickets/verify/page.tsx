@@ -39,6 +39,7 @@ interface VerifiedTicket {
     startDate?: string | null;
     endDate?: string | null;
     location?: string | null;
+    image?: string | null;
     type?: string;
   };
 }
@@ -440,6 +441,8 @@ function VerifyTicketsContent() {
                         size={150}
                         ticketInfo={{
                           eventName: verifyResult.ticket.event?.name,
+                          eventImage: verifyResult.ticket.event?.image,
+                          eventType: verifyResult.ticket.event?.type,
                           categoryName: verifyResult.ticket.category?.name,
                           price: verifyResult.ticket.category?.price,
                           buyerName: verifyResult.ticket.buyerName,
@@ -588,6 +591,8 @@ function VerifyTicketsContent() {
                             size={160}
                             ticketInfo={{
                               eventName: t.event?.name,
+                              eventImage: t.event?.image,
+                              eventType: t.event?.type,
                               categoryName: t.category?.name,
                               price: t.category?.price,
                               buyerName: t.buyerName,

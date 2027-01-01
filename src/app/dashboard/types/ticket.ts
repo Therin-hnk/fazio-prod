@@ -53,6 +53,8 @@ export interface Ticket {
     name: string;
     startDate: string | null;
     location: string | null;
+    image?: string | null;
+    type?: string | null;
   };
   scans?: TicketScanLog[];
 }

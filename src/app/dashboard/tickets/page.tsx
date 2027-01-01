@@ -16,6 +16,7 @@ import {
   Camera,
   CameraOff,
   Loader2,
+  Mail,
   X,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -87,6 +88,7 @@ function AdminTicketsContent() {
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null);
   const [issuingTickets, setIssuingTickets] = useState(false);
   const [updatingTicketId, setUpdatingTicketId] = useState<string | null>(null);
+  const [sendingEmailTicketId, setSendingEmailTicketId] = useState<string | null>(null);
 
   // Scanner state
   const [manualCode, setManualCode] = useState('');
@@ -304,6 +306,49 @@ function AdminTicketsContent() {
       }
     } finally {
       setUpdatingTicketId(null);
+    }
+  };
+
+  const handleSendTicketEmail = async (ticket: Ticket) => {
+    if (!ticket.buyerEmail) {
+      Swal.fire({
+        title: 'Email manquant',
+        text: "Ce ticket ne possède pas d'adresse email acheteur.",
+        icon: 'warning',
+      });
+      return;
+    }
+    setSendingEmailTicketId(ticket.id);
+    try {
+      const res = await fetch('/api/admin/tickets/send-email', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({ ticketId: ticket.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        Swal.fire({
+          title: 'Échec de l\'envoi',
+          text: data.error || 'Impossible d\'envoyer le ticket par email.',
+          icon: 'error',
+        });
+      } else {
+        Swal.fire({
+          title: 'Email envoyé',
+          text: data.message || `Ticket envoyé à ${ticket.buyerEmail}`,
+          icon: 'success',
+          timer: 3000,
+          showConfirmButton: false,
+        });
+      }
+    } catch {
+      Swal.fire({
+        title: 'Erreur',
+        text: 'Erreur réseau lors de l\'envoi du mail.',
+        icon: 'error',
+      });
+    } finally {
+      setSendingEmailTicketId(null);
     }
   };
 
@@ -759,6 +804,27 @@ function AdminTicketsContent() {
                             <span>QR</span>
                           </button>
 
+                          {ticket.status !== 'cancelled' && (
+                            <button
+                              type="button"
+                              disabled={sendingEmailTicketId === ticket.id || !ticket.buyerEmail}
+                              onClick={() => handleSendTicketEmail(ticket)}
+                              title={
+                                ticket.buyerEmail
+                                  ? `Envoyer le ticket à ${ticket.buyerEmail}`
+                                  : 'Aucune adresse email acheteur'
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4E7EC] text-xs font-semibold text-[#344054] hover:border-emerald-600 hover:text-emerald-700 disabled:opacity-45 transition-colors"
+                            >
+                              {sendingEmailTicketId === ticket.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Mail className="w-3.5 h-3.5" />
+                              )}
+                              <span>Envoyer mail</span>
+                            </button>
+                          )}
+
                           {ticket.status === 'valid' && (
                             <button
                               type="button"
@@ -1168,7 +1234,22 @@ function AdminTicketsContent() {
               </p>
             </div>
 
-            <QrCodeDisplay value={qrModalTicket.qrCodeData || qrModalTicket.code} codeLabel={qrModalTicket.code} />
+            <QrCodeDisplay
+              value={qrModalTicket.qrCodeData || qrModalTicket.code}
+              codeLabel={qrModalTicket.code}
+              ticketInfo={{
+                eventName: qrModalTicket.event?.name,
+                eventImage: qrModalTicket.event?.image,
+                eventType: qrModalTicket.event?.type,
+                location: qrModalTicket.event?.location,
+                startDate: qrModalTicket.event?.startDate,
+                categoryName: qrModalTicket.category?.name,
+                price: qrModalTicket.category?.price,
+                buyerName: qrModalTicket.buyerName,
+                buyerEmail: qrModalTicket.buyerEmail,
+                status: qrModalTicket.status,
+              }}
+            />
 
             <div className="pt-2">
               <span

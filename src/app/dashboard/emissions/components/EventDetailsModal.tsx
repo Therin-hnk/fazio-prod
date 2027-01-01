@@ -50,6 +50,17 @@ function EventDetailsModal({ event, onClose, onAddPhase, onAddParticipantToPhase
           </button>
         </div>
 
+        {/* Image de couverture */}
+        {event.image && (
+          <div className="mb-6 relative w-full h-56 sm:h-64 rounded-xl overflow-hidden border border-gray-200 bg-gray-100">
+            <img
+              src={driveImageLoader({ src: event.image })}
+              alt={event.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
         {/* Informations générales */}
         <div className="mb-6 bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200">
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">

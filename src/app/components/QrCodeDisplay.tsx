@@ -3,7 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Download, FileText } from 'lucide-react';
-import { generateTicketPdf, TicketPdfData } from '@/app/lib/generateTicketPdf';
+import {
+  generateTicketImage,
+  generateTicketPdf,
+  TicketPdfData,
+} from '@/app/lib/generateTicketPdf';
 
 interface QrCodeDisplayProps {
   value: string;
@@ -21,7 +25,22 @@ export default function QrCodeDisplay({
   ticketInfo,
 }: QrCodeDisplayProps) {
   const [dataUrl, setDataUrl] = useState<string>('');
+  const [imageLoading, setImageLoading] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
+
+  const handleDownloadImage = async () => {
+    if (!codeLabel && !value) return;
+    setImageLoading(true);
+    try {
+      await generateTicketImage({
+        code: codeLabel || value,
+        qrCodeData: value,
+        ...ticketInfo,
+      });
+    } finally {
+      setImageLoading(false);
+    }
+  };
 
   const handleDownloadPdf = async () => {
     if (!codeLabel && !value) return;
@@ -74,14 +93,15 @@ export default function QrCodeDisplay({
       )}
       {showDownload && (
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <a
-            href={dataUrl}
-            download={`ticket-${codeLabel || 'qrcode'}.png`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E4E7EC] text-xs font-semibold text-[#344054] hover:border-orange-500 hover:text-orange-600 transition-colors"
+          <button
+            type="button"
+            onClick={handleDownloadImage}
+            disabled={imageLoading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E4E7EC] text-xs font-semibold text-[#344054] hover:border-orange-500 hover:text-orange-600 disabled:opacity-60 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>QR (PNG)</span>
-          </a>
+            <span>{imageLoading ? 'Génération...' : 'Ticket (Image)'}</span>
+          </button>
           <button
             type="button"
             onClick={handleDownloadPdf}
@@ -89,7 +109,7 @@ export default function QrCodeDisplay({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0A0A0B] text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-60 transition-colors"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>{pdfLoading ? 'Génération...' : 'E-Ticket PDF'}</span>
+            <span>{pdfLoading ? 'Génération...' : 'Ticket (PDF)'}</span>
           </button>
         </div>
       )}

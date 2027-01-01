@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Menu, X, ShieldCheck, ArrowUp } from 'lucide-react';
 import { isFestiveSeason } from './lib/isFestiveSeason';
 
-const HIDDEN_LAYOUT_PATHS = ['/dashboard'];
+const HIDDEN_LAYOUT_PATHS = ['/dashboard', '/scan'];
 const SITE_NAME = 'Fazio Prod';
 
 export function PublicLayout({ children }: { children?: ReactNode }) {

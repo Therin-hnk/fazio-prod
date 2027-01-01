@@ -19,7 +19,7 @@ interface IssuedTicket {
   qrCodeData: string;
   buyerName?: string | null;
   category?: { name: string; price: number };
-  event?: { name: string; location?: string | null; startDate?: string | null };
+  event?: { name: string; image?: string | null; type?: string | null; location?: string | null; startDate?: string | null };
 }
 
 function PublicTicketsContent() {
@@ -351,6 +351,10 @@ function PublicTicketsContent() {
                           size={180}
                           ticketInfo={{
                             eventName: t.event?.name,
+                            eventImage: t.event?.image,
+                            eventType: t.event?.type,
+                            location: t.event?.location,
+                            startDate: t.event?.startDate,
                             categoryName: t.category?.name,
                             price: t.category?.price,
                             buyerName: t.buyerName,
@@ -511,6 +515,8 @@ function PublicTicketsContent() {
                       size={180}
                       ticketInfo={{
                         eventName: selected?.event?.name || t.event?.name,
+                        eventImage: selected?.event?.image || t.event?.image,
+                        eventType: selected?.event?.type || t.event?.type,
                         categoryName: selected?.category?.name || t.category?.name,
                         price: selected?.category?.price ?? t.category?.price,
                         buyerName: buyerName || t.buyerName,
