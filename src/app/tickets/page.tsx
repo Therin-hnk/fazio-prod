@@ -22,6 +22,7 @@ interface IssuedTicket {
 function PublicTicketsContent() {
   const searchParams = useSearchParams();
   const callbackPaymentId = searchParams.get('paymentId');
+  const callbackTransactionId = searchParams.get('id') || searchParams.get('transactionId');
 
   const [events, setEvents] = useState<EventWithCategories[]>([]);
   const [typeFilter, setTypeFilter] = useState<'all' | 'emission' | 'event'>('all');
@@ -56,7 +57,11 @@ function PublicTicketsContent() {
     const checkPayment = async () => {
       setCheckingPayment(true);
       try {
-        const res = await fetch(`/api/public/tickets/payment-callback?paymentId=${encodeURIComponent(callbackPaymentId)}`);
+        const params = new URLSearchParams({ paymentId: callbackPaymentId });
+        if (callbackTransactionId) {
+          params.set('transactionId', callbackTransactionId);
+        }
+        const res = await fetch(`/api/public/tickets/payment-callback?${params.toString()}`);
         const data = await res.json();
         if (res.ok && data.status === 'success') {
           setConfirmedTickets(data.tickets || []);
@@ -73,7 +78,7 @@ function PublicTicketsContent() {
       }
     };
     checkPayment();
-  }, [callbackPaymentId]);
+  }, [callbackPaymentId, callbackTransactionId]);
 
   useEffect(() => {
     const loadEventsAndCategories = async () => {
