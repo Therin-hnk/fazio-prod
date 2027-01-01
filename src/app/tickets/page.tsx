@@ -155,7 +155,7 @@ function PublicTicketsContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           description: `Ticket ${selected.event.name} - ${selected.category.name} (x${quantity})`,
-          amount: data.payment.amount,
+          amount: Math.round(data.payment.amount),
           currency: { iso: 'XOF' },
           callback_url: callbackUrl,
           customer: {

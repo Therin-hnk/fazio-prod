@@ -26,10 +26,12 @@ export async function POST(request: Request) {
     const responseData = await response.json();
 
     if (!response.ok) {
+      console.error("Erreur FedaPay createTransactions:", response.status, responseData);
       return Response.json(
         {
           error: "Erreur lors de la création du paiement",
-          message: responseData.message,
+          message: responseData.message || JSON.stringify(responseData.errors || responseData),
+          details: responseData.errors || responseData,
         },
         { status: response.status }
       );
