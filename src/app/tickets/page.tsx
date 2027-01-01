@@ -17,6 +17,9 @@ interface IssuedTicket {
   id: string;
   code: string;
   qrCodeData: string;
+  buyerName?: string | null;
+  category?: { name: string; price: number };
+  event?: { name: string; location?: string | null; startDate?: string | null };
 }
 
 function PublicTicketsContent() {
@@ -277,6 +280,15 @@ function PublicTicketsContent() {
                 <span>{verifyResult.message}</span>
               </div>
             )}
+            <div className="pt-1 flex justify-end">
+              <Link
+                href="/tickets/verify"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700"
+              >
+                <span>Vérifier par caméra ou retrouver mes tickets</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </form>
         </div>
       </section>
@@ -333,7 +345,17 @@ function PublicTicketsContent() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
                     {confirmedTickets.map((t) => (
                       <div key={t.id} className="p-4 rounded-2xl border border-[#E4E7EC] bg-[#FAFAF9]">
-                        <QrCodeDisplay value={t.qrCodeData || t.code} codeLabel={t.code} size={180} />
+                        <QrCodeDisplay
+                          value={t.qrCodeData || t.code}
+                          codeLabel={t.code}
+                          size={180}
+                          ticketInfo={{
+                            eventName: t.event?.name,
+                            categoryName: t.category?.name,
+                            price: t.category?.price,
+                            buyerName: t.buyerName,
+                          }}
+                        />
                       </div>
                     ))}
                   </div>
@@ -483,7 +505,19 @@ function PublicTicketsContent() {
                 </div>
                 {issuedTickets.map((t) => (
                   <div key={t.id} className="pt-2 border-t border-[#F2F4F7]">
-                    <QrCodeDisplay value={t.qrCodeData || t.code} codeLabel={t.code} size={180} />
+                    <QrCodeDisplay
+                      value={t.qrCodeData || t.code}
+                      codeLabel={t.code}
+                      size={180}
+                      ticketInfo={{
+                        eventName: selected?.event?.name || t.event?.name,
+                        categoryName: selected?.category?.name || t.category?.name,
+                        price: selected?.category?.price ?? t.category?.price,
+                        buyerName: buyerName || t.buyerName,
+                        location: selected?.event?.location || t.event?.location,
+                        startDate: selected?.event?.startDate || t.event?.startDate,
+                      }}
+                    />
                   </div>
                 ))}
               </div>

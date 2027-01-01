@@ -312,15 +312,20 @@ function AdminTicketsContent() {
     if (!rawCode.trim()) return;
     setScanLoading(true);
     try {
-      const userId = localStorage.getItem('managerId') || undefined;
-      const endpoint = mode === 'scan' ? '/api/public/tickets/scan' : '/api/public/tickets/verify';
+      const userId = localStorage.getItem('managerId') || '';
+      const endpoint = mode === 'scan' ? '/api/admin/tickets/scan' : '/api/public/tickets/verify';
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (mode === 'scan' && userId) {
+        headers['x-user-id'] = userId;
+      }
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: rawCode.trim(),
-          scannedBy: mode === 'scan' ? userId : undefined,
-        }),
+        headers,
+        body: JSON.stringify(
+          mode === 'scan'
+            ? { qrData: rawCode.trim() }
+            : { code: rawCode.trim() }
+        ),
       });
       const data = await res.json();
       const normalized: ScanResult = {

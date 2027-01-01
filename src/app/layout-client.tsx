@@ -331,6 +331,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/tickets/verify" className="text-white/75 hover:text-orange-400 transition-colors">
+                  Vérifier / Retrouver un ticket
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="text-white/75 hover:text-orange-400 transition-colors">
                   Contact & FAQ
                 </Link>

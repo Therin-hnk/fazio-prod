@@ -14,6 +14,7 @@ import {
   Building2,
   Megaphone,
   Ticket,
+  ScanLine,
   LogOut,
   X,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       'organizations',
       'advertissements',
       'tickets',
+      'scan',
       'classement',
     ],
   };
@@ -162,6 +164,18 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       key: 'tickets',
       icon: (isActive) => (
         <Ticket
+          className={isActive ? 'text-white' : 'text-white/60'}
+          size={18}
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      label: 'Scanner Entrée',
+      href: '/dashboard/scan',
+      key: 'scan',
+      icon: (isActive) => (
+        <ScanLine
           className={isActive ? 'text-white' : 'text-white/60'}
           size={18}
           aria-hidden="true"

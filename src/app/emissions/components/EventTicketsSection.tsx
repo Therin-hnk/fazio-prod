@@ -203,7 +203,17 @@ export default function EventTicketsSection({
                 <div className="space-y-6">
                   {issuedTickets.map((t) => (
                     <div key={t.id} className="pt-2 border-t border-[#F2F4F7]">
-                      <QrCodeDisplay value={t.qrCodeData || t.code} codeLabel={t.code} size={180} />
+                      <QrCodeDisplay
+                        value={t.qrCodeData || t.code}
+                        codeLabel={t.code}
+                        size={180}
+                        ticketInfo={{
+                          eventName,
+                          categoryName: selectedCat?.name,
+                          price: selectedCat?.price,
+                          buyerName: buyerName || undefined,
+                        }}
+                      />
                     </div>
                   ))}
                 </div>
