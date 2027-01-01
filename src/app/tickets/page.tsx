@@ -22,6 +22,7 @@ interface IssuedTicket {
 function PublicTicketsContent() {
   const searchParams = useSearchParams();
   const callbackPaymentId = searchParams.get('paymentId');
+  const callbackTxStatus = searchParams.get('status');
   const callbackTransactionId = searchParams.get('id') || searchParams.get('transactionId');
 
   const [events, setEvents] = useState<EventWithCategories[]>([]);
@@ -57,6 +58,20 @@ function PublicTicketsContent() {
     const checkPayment = async () => {
       setCheckingPayment(true);
       try {
+        if (callbackTxStatus) {
+          const mappedStatus = callbackTxStatus === 'approved' ? 'success' : 'failed';
+          await fetch('/api/public/tickets/payment-callback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              paymentId: callbackPaymentId,
+              status: mappedStatus,
+              transactionId: callbackTransactionId || undefined,
+              provider: 'fedapay',
+            }),
+          });
+        }
+
         const params = new URLSearchParams({ paymentId: callbackPaymentId });
         if (callbackTransactionId) {
           params.set('transactionId', callbackTransactionId);
@@ -123,20 +138,50 @@ function PublicTicketsContent() {
           buyerName: buyerName.trim(),
           buyerEmail: buyerEmail.trim(),
           buyerPhone: buyerPhone.trim(),
-          callbackUrl: `${window.location.origin}/tickets`,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Impossible de réserver ce ticket');
 
-      if (data.paymentUrl) {
-        window.location.href = data.paymentUrl;
+      if (data.isFree && Array.isArray(data.tickets)) {
+        setIssuedTickets(data.tickets);
         return;
       }
 
-      if (Array.isArray(data.tickets)) {
-        setIssuedTickets(data.tickets);
+      // Même flux de paiement FedaPay que pour les votes (/api/public/createTransactions)
+      const callbackUrl = `${window.location.origin}/tickets?paymentId=${data.payment.id}`;
+      const txRes = await fetch('/api/public/createTransactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: `Ticket ${selected.event.name} - ${selected.category.name} (x${quantity})`,
+          amount: data.payment.amount,
+          currency: { iso: 'XOF' },
+          callback_url: callbackUrl,
+          customer: {
+            email: buyerEmail.trim() || 'fazioprod.inter@gmail.com',
+          },
+          merchant_reference: `TICKET-${data.payment.id}-${Date.now()}`,
+          custom_metadata: {
+            paymentId: data.payment.id,
+            categoryId: selected.category.id,
+            quantity,
+            type: 'ticket',
+          },
+        }),
+      });
+
+      const txData = await txRes.json();
+      if (!txRes.ok) {
+        throw new Error(txData.message || txData.error || 'Erreur lors de la création du paiement');
       }
+
+      const paymentUrl = txData?.['v1/transaction']?.payment_url;
+      if (!paymentUrl) {
+        throw new Error('URL de paiement FedaPay introuvable');
+      }
+
+      window.location.href = paymentUrl;
     } catch (err: any) {
       setPurchaseError(err.message || 'Une erreur est survenue');
     } finally {

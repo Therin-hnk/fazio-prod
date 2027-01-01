@@ -64,20 +64,50 @@ export default function EventTicketsSection({
           buyerName: buyerName.trim(),
           buyerEmail: buyerEmail.trim(),
           buyerPhone: buyerPhone.trim(),
-          callbackUrl: `${window.location.origin}/tickets`,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Impossible de réserver ce ticket');
 
-      if (data.paymentUrl) {
-        window.location.href = data.paymentUrl;
+      if (data.isFree && data.tickets && Array.isArray(data.tickets)) {
+        setIssuedTickets(data.tickets);
         return;
       }
 
-      if (data.tickets && Array.isArray(data.tickets)) {
-        setIssuedTickets(data.tickets);
+      // Même flux de paiement FedaPay que pour les votes (/api/public/createTransactions)
+      const callbackUrl = `${window.location.origin}/tickets?paymentId=${data.payment.id}`;
+      const txRes = await fetch('/api/public/createTransactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: `Ticket ${eventName} - ${selectedCat.name} (x${quantity})`,
+          amount: data.payment.amount,
+          currency: { iso: 'XOF' },
+          callback_url: callbackUrl,
+          customer: {
+            email: buyerEmail.trim() || 'fazioprod.inter@gmail.com',
+          },
+          merchant_reference: `TICKET-${data.payment.id}-${Date.now()}`,
+          custom_metadata: {
+            paymentId: data.payment.id,
+            categoryId: selectedCat.id,
+            quantity,
+            type: 'ticket',
+          },
+        }),
+      });
+
+      const txData = await txRes.json();
+      if (!txRes.ok) {
+        throw new Error(txData.message || txData.error || 'Erreur lors de la création du paiement');
       }
+
+      const paymentUrl = txData?.['v1/transaction']?.payment_url;
+      if (!paymentUrl) {
+        throw new Error('URL de paiement FedaPay introuvable');
+      }
+
+      window.location.href = paymentUrl;
     } catch (err: any) {
       setError(err.message || 'Une erreur est survenue');
     } finally {
