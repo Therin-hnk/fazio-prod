@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
 import { ArrowRight, ChevronLeft, ChevronRight, Trophy } from 'lucide-react';
-import { isFestiveSeason } from '../lib/isFestiveSeason';
 
 export interface Slide {
   id: string;
@@ -28,11 +27,6 @@ const CarouselSlide: React.FC<CarouselSlideProps> = ({
 }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [festive, setFestive] = useState(false);
-
-  useEffect(() => {
-    setFestive(isFestiveSeason());
-  }, []);
 
   useEffect(() => {
     if (autoPlayDelay <= 0 || isPaused || slides.length <= 1) return;
@@ -162,16 +156,6 @@ const CarouselSlide: React.FC<CarouselSlideProps> = ({
           </div>
         </motion.div>
       </div>
-
-      {/* Festive Second Santa GIF (Christmas & New Year) */}
-      {festive && (
-        <img
-          src="/images/festive/jolly-santa.gif"
-          alt="Joyeux Noël"
-          aria-hidden="true"
-          className="pointer-events-none hidden sm:block absolute bottom-16 left-6 lg:left-10 z-10 w-16 lg:w-20 h-auto object-contain opacity-90 drop-shadow-[0_6px_16px_rgba(0,0,0,0.5)]"
-        />
-      )}
 
       {/* Bottom Controls: Slide dots + Shine a Light Scroll Indicator */}
       <div className="absolute bottom-6 left-0 right-0 z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">

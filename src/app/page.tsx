@@ -6,7 +6,6 @@ import CarouselSlide, { Slide } from './components/CarouselSlide';
 import EventsSection from './components/EventsSection';
 import WebsiteStatsSection from './components/WebsiteStatsSection';
 import PublicAdvertissements from './components/PublicAdvertissements';
-import NewYearCountdown from './components/NewYearCountdown';
 import driveImageLoader from './lib/driveImageLoader';
 
 interface RawSlide {
@@ -52,9 +51,6 @@ const HomePage: React.FC = () => {
     <div className="bg-[#FAFAF9] text-[#0A0A0B] overflow-x-hidden">
       {/* Espace publicitaire en haut */}
       <PublicAdvertissements />
-
-      {/* Décompteur animé pour 2027 (période festive) */}
-      <NewYearCountdown />
 
       {/* Hero plein écran immersif */}
       <section role="region" aria-label="Événements en vedette">

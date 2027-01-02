@@ -5,6 +5,7 @@
 
 import { memo, useState } from 'react';
 import { Advertissement } from '../../types/advertissement';
+import { isVideoMedia } from '@/app/lib/isVideoMedia';
 import { Edit2, Trash2, Eye, Users } from 'lucide-react';
 
 interface AdvertissementTableProps {
@@ -78,7 +79,7 @@ function AdvertissementTable({ advertissements, onEdit, onDelete, onViewDetails,
                 Lien
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Image
+                Média
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
@@ -138,7 +139,18 @@ function AdvertissementTable({ advertissements, onEdit, onDelete, onViewDetails,
                     <div className="text-sm text-gray-900">{ad.link || 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{ad.image || 'N/A'}</div>
+                    <div className="flex items-center gap-2 max-w-[220px]">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                          isVideoMedia(ad.image)
+                            ? 'bg-purple-100 text-purple-700'
+                            : 'bg-blue-100 text-blue-700'
+                        }`}
+                      >
+                        {isVideoMedia(ad.image) ? 'Vidéo' : 'Image'}
+                      </span>
+                      <span className="text-xs text-gray-600 truncate">{ad.image || 'N/A'}</span>
+                    </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div className="flex items-center gap-2">

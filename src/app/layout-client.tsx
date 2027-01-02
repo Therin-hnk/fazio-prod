@@ -4,7 +4,6 @@ import { ReactNode, useMemo, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, X, ShieldCheck, ArrowUp } from 'lucide-react';
-import { isFestiveSeason } from './lib/isFestiveSeason';
 
 const HIDDEN_LAYOUT_PATHS = ['/dashboard', '/scan'];
 const SITE_NAME = 'Fazio Prod';
@@ -13,7 +12,6 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [festive, setFestive] = useState(false);
   const [activeHash, setActiveHash] = useState('');
 
   const isHiddenLayout = useMemo(
@@ -26,7 +24,6 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
   const isHomePage = pathname === '/';
 
   useEffect(() => {
-    setFestive(isFestiveSeason());
     const syncHash = () => {
       setActiveHash(window.location.hash || '');
     };
@@ -95,24 +92,6 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 lg:h-[72px]"
         aria-label="Navigation principale"
       >
-        {festive && (
-          <style>{`
-            @keyframes festiveLogoFloat {
-              0%, 100% {
-                transform: translateY(0) rotate(0deg) scale(1);
-                filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.55));
-              }
-              50% {
-                transform: translateY(-2px) rotate(-3deg) scale(1.05);
-                filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.75));
-              }
-            }
-            .festive-logo-anim {
-              animation: festiveLogoFloat 2.8s ease-in-out infinite;
-            }
-          `}</style>
-        )}
-
         {/* Logo */}
         <Link
           href="/"
@@ -120,23 +99,11 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
           className="relative flex items-center gap-2.5 flex-shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 rounded-lg"
           aria-label={`${SITE_NAME} — Accueil`}
         >
-          <div className="relative">
-            <img
-              src="/logo.png"
-              alt={SITE_NAME}
-              className={`w-10 h-10 object-contain transition-transform duration-300 group-hover:scale-105 ${
-                festive ? 'festive-logo-anim' : ''
-              }`}
-            />
-            {festive && (
-              <img
-                src="/images/festive/santa-hat.svg"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-3 -left-2 w-6 h-6 -rotate-12 drop-shadow-md"
-              />
-            )}
-          </div>
+          <img
+            src="/logo.png"
+            alt={SITE_NAME}
+            className="w-10 h-10 object-contain transition-transform duration-300 group-hover:scale-105"
+          />
           <span className="font-display font-extrabold text-lg lg:text-xl tracking-tight text-white">
             Fazio<span className="text-orange-500">Prod</span>
           </span>
@@ -238,11 +205,6 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
 
 export function Footer() {
   const pathname = usePathname();
-  const [festive, setFestive] = useState(false);
-
-  useEffect(() => {
-    setFestive(isFestiveSeason());
-  }, []);
 
   const isHiddenLayout = useMemo(
     () =>
@@ -272,21 +234,11 @@ export function Footer() {
           {/* Brand Column */}
           <div className="space-y-5">
             <Link href="/" className="relative inline-flex items-center gap-2.5" aria-label={`${SITE_NAME} — Accueil`}>
-              <div className="relative">
-                <img
-                  src="/logo.png"
-                  alt={SITE_NAME}
-                  className={`w-10 h-10 object-contain ${festive ? 'festive-logo-anim' : ''}`}
-                />
-                {festive && (
-                  <img
-                    src="/images/festive/santa-hat.svg"
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-3 -left-2 w-6 h-6 -rotate-12 drop-shadow-md"
-                  />
-                )}
-              </div>
+              <img
+                src="/logo.png"
+                alt={SITE_NAME}
+                className="w-10 h-10 object-contain"
+              />
               <span className="font-display font-extrabold text-xl tracking-tight text-white">
                 Fazio<span className="text-orange-500">Prod</span>
               </span>

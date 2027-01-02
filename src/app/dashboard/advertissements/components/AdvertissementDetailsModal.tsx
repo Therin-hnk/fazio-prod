@@ -7,6 +7,7 @@ import { memo } from 'react';
 import { X, Info } from 'lucide-react';
 import { Advertissement } from '../../types/advertissement';
 import driveImageLoader from '@/app/lib/driveImageLoader';
+import { isVideoMedia } from '@/app/lib/isVideoMedia';
 
 interface AdvertissementDetailsModalProps {
     advertissement: Advertissement;
@@ -81,13 +82,26 @@ function AdvertissementDetailsModal({ advertissement, onClose }: AdvertissementD
                                 )}
                             </dd>
                         </div>
-                        <div>
-                            <dt className="text-sm font-medium text-gray-500">Image</dt>
-                            <dd className="mt-1 text-sm text-gray-900">{advertissement.image || 'N/A'}</dd>
-                            <img
-                                src={driveImageLoader({ src: advertissement.image })}
-                                className="mt-2 w-full h-48 object-cover rounded-lg shadow-sm"
-                            />
+                        <div className="sm:col-span-2">
+                            <dt className="text-sm font-medium text-gray-500">
+                                {isVideoMedia(advertissement.image) ? 'Vidéo publicitaire' : 'Image publicitaire'}
+                            </dt>
+                            <dd className="mt-1 text-sm text-gray-900 break-all">{advertissement.image || 'N/A'}</dd>
+                            {advertissement.image &&
+                                (isVideoMedia(advertissement.image) ? (
+                                    <video
+                                        src={driveImageLoader({ src: advertissement.image })}
+                                        controls
+                                        playsInline
+                                        className="mt-2 w-full h-56 object-contain rounded-lg bg-black shadow-sm"
+                                    />
+                                ) : (
+                                    <img
+                                        src={driveImageLoader({ src: advertissement.image })}
+                                        alt={advertissement.name}
+                                        className="mt-2 w-full h-48 object-cover rounded-lg shadow-sm"
+                                    />
+                                ))}
                         </div>
                     </dl>
                 </div>

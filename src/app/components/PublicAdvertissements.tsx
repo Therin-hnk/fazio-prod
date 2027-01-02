@@ -2,11 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowUpRight, Volume2, VolumeX, Loader2, Pause, Play } from 'lucide-react';
 import { Advertissement } from '../dashboard/types/advertissement';
 import driveImageLoader from '../lib/driveImageLoader';
-import { isFestiveSeason } from '../lib/isFestiveSeason';
-import FestiveFireworks from './FestiveFireworks';
+import { isVideoMedia } from '../lib/isVideoMedia';
 
 interface PublicAdvertissementsProps {
   className?: string;
@@ -34,22 +33,28 @@ export default function PublicAdvertissements({ className = '' }: PublicAdvertis
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [festive, setFestive] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(false);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    setFestive(isFestiveSeason());
-  }, []);
-
-  const startAutoScroll = (length: number) => {
     if (intervalRef.current) clearInterval(intervalRef.current);
-    if (length > 1) {
-      intervalRef.current = setInterval(() => {
-        setDirection(1);
-        setCurrentIndex((prev) => (prev + 1) % length);
-      }, SLIDE_DURATION_MS);
+    if (advertissements.length === 0) return;
+    const currentAd = advertissements[currentIndex];
+    const currentIsVideo = isVideoMedia(currentAd?.image);
+    setVideoLoading(currentIsVideo);
+    if (advertissements.length <= 1 || currentIsVideo || isPaused) {
+      return;
     }
-  };
+    intervalRef.current = setInterval(() => {
+      setDirection(1);
+      setCurrentIndex((prev) => (prev + 1) % advertissements.length);
+    }, SLIDE_DURATION_MS);
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [currentIndex, advertissements, isPaused]);
 
   useEffect(() => {
     const loadAdvertissements = async () => {
@@ -61,7 +66,6 @@ export default function PublicAdvertissements({ className = '' }: PublicAdvertis
         const data: Advertissement[] = await res.json();
         const shuffled = shuffleArray(data);
         setAdvertissements(shuffled);
-        startAutoScroll(shuffled.length);
       } catch {
         // Silent fail so ads never block homepage rendering
       } finally {
@@ -79,13 +83,13 @@ export default function PublicAdvertissements({ className = '' }: PublicAdvertis
     if (len === 0) return;
     setDirection(dir);
     setCurrentIndex((index + len) % len);
-    startAutoScroll(len);
   };
 
   if (loading || advertissements.length === 0) return null;
 
   const ad = advertissements[currentIndex];
   const fallbackBg = FALLBACK_GRADIENTS[currentIndex % FALLBACK_GRADIENTS.length];
+  const isVideo = isVideoMedia(ad.image);
 
   return (
     <section
@@ -105,32 +109,81 @@ export default function PublicAdvertissements({ className = '' }: PublicAdvertis
             className="absolute inset-0"
             style={{ background: ad.image ? '#0A0A0B' : fallbackBg }}
           >
-            {ad.image && (
-              <>
-                {/* Ambient blurred backdrop so wide banners still look full-bleed */}
-                <img
-                  src={driveImageLoader({ src: ad.image })}
-                  alt=""
-                  aria-hidden="true"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
-                />
-                {/* Main image fully visible without cropping */}
-                <motion.img
-                  src={driveImageLoader({ src: ad.image })}
-                  alt={ad.name}
-                  initial={{ scale: 1.03 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 6, ease: 'easeOut' }}
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  className="relative z-[1] w-full h-full object-contain object-center"
-                />
-              </>
-            )}
+            {ad.image &&
+              (isVideo ? (
+                <>
+                  <video
+                    src={driveImageLoader({ src: ad.image })}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
+                  />
+                  <video
+                    src={driveImageLoader({ src: ad.image })}
+                    autoPlay
+                    muted={videoMuted}
+                    loop={advertissements.length === 1 || isPaused}
+                    playsInline
+                    onLoadStart={() => setVideoLoading(true)}
+                    onWaiting={() => setVideoLoading(true)}
+                    onCanPlay={() => setVideoLoading(false)}
+                    onPlaying={() => setVideoLoading(false)}
+                    onError={() => setVideoLoading(false)}
+                    onLoadedMetadata={(e) => {
+                      const videoEl = e.currentTarget;
+                      videoEl.muted = videoMuted;
+                      videoEl.play().catch(() => {
+                        // Si le navigateur bloque l'autoplay avec son avant interaction, on lance en muet pour ne pas bloquer la vidéo
+                        videoEl.muted = true;
+                        setVideoMuted(true);
+                        videoEl.play().catch(() => {});
+                      });
+                    }}
+                    onEnded={() => {
+                      if (!isPaused && advertissements.length > 1) {
+                        goTo(currentIndex + 1, 1);
+                      }
+                    }}
+                    className="relative z-[1] w-full h-full object-contain object-center"
+                  />
+                  {videoLoading && (
+                    <div className="absolute inset-0 z-[2] flex flex-col items-center justify-center gap-2.5 bg-black/45 backdrop-blur-xs text-white pointer-events-none">
+                      <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
+                      <span className="text-xs font-medium uppercase tracking-[0.18em] text-white/80">
+                        Chargement de la vidéo...
+                      </span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  {/* Ambient blurred backdrop so wide banners still look full-bleed */}
+                  <img
+                    src={driveImageLoader({ src: ad.image })}
+                    alt=""
+                    aria-hidden="true"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
+                  />
+                  {/* Main image fully visible without cropping */}
+                  <motion.img
+                    src={driveImageLoader({ src: ad.image })}
+                    alt={ad.name}
+                    initial={{ scale: 1.03 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 6, ease: 'easeOut' }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="relative z-[1] w-full h-full object-contain object-center"
+                  />
+                </>
+              ))}
             <div
               className="absolute inset-0"
               style={{
@@ -141,32 +194,37 @@ export default function PublicAdvertissements({ className = '' }: PublicAdvertis
           </motion.div>
         </AnimatePresence>
 
-        {/* Festive Fireworks & Santa/Tree GIFs Overlay (Christmas & New Year) */}
-        {festive && (
-          <>
-            <FestiveFireworks />
-            <img
-              src="/images/festive/xmas-tree.gif"
-              alt="Sapin de Noël"
-              aria-hidden="true"
-              className="pointer-events-none hidden sm:block absolute top-14 left-4 sm:left-8 z-10 w-14 sm:w-16 h-auto object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-            />
-            <img
-              src="/images/festive/santa-reindeer.gif"
-              alt="Joyeuses fêtes"
-              aria-hidden="true"
-              className="pointer-events-none absolute top-14 right-4 sm:right-8 z-10 w-16 sm:w-20 h-auto object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-            />
-          </>
-        )}
-
         {/* Content */}
         <div className="relative z-10 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-between py-5 sm:py-6">
-          {/* Top Bar: PUB pill + counter */}
+          {/* Top Bar: PUB pill + pause + sound toggle + counter */}
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-orange-500 text-white text-[10px] font-bold uppercase tracking-[0.2em]">
-              Publicité
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-orange-500 text-white text-[10px] font-bold uppercase tracking-[0.2em]">
+                Publicité
+              </span>
+              {advertissements.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((p) => !p)}
+                  aria-label={isPaused ? 'Reprendre le défilement' : 'Mettre en pause le défilement'}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 hover:bg-black/80 text-white text-[11px] font-medium backdrop-blur-sm border border-white/15 transition-colors"
+                >
+                  {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                  <span>{isPaused ? 'Reprendre' : 'Pause'}</span>
+                </button>
+              )}
+              {isVideo && (
+                <button
+                  type="button"
+                  onClick={() => setVideoMuted((m) => !m)}
+                  aria-label={videoMuted ? 'Activer le son' : 'Couper le son'}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 hover:bg-black/80 text-white text-[11px] font-medium backdrop-blur-sm border border-white/15 transition-colors"
+                >
+                  {videoMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                  <span>{videoMuted ? 'Son coupé' : 'Son actif'}</span>
+                </button>
+              )}
+            </div>
             {advertissements.length > 1 && (
               <span className="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/85 text-xs font-medium">
                 {currentIndex + 1} / {advertissements.length}

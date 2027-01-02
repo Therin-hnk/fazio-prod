@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Upload, Loader2, Image as ImageIcon, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Upload, Loader2, Image as ImageIcon, Film, CheckCircle2, AlertCircle } from 'lucide-react';
 import driveImageLoader from '@/app/lib/driveImageLoader';
+import { isVideoMedia } from '@/app/lib/isVideoMedia';
 
 interface R2ImageUploadProps {
   value: string;
@@ -10,6 +11,7 @@ interface R2ImageUploadProps {
   folder?: string;
   label?: string;
   placeholder?: string;
+  accept?: string;
 }
 
 export default function R2ImageUpload({
@@ -18,6 +20,7 @@ export default function R2ImageUpload({
   folder = 'media',
   label = 'Image (Cloudflare R2 ou URL / ID existant)',
   placeholder = 'Téléversez une image ou collez une URL / ID Drive',
+  accept = 'image/*',
 }: R2ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +65,7 @@ export default function R2ImageUpload({
   };
 
   const previewSrc = value ? driveImageLoader({ src: value }) : '';
+  const isVideo = isVideoMedia(value);
 
   return (
     <div className="space-y-2.5">
@@ -82,7 +86,7 @@ export default function R2ImageUpload({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={accept}
           onChange={handleFileChange}
           className="hidden"
         />
@@ -117,22 +121,36 @@ export default function R2ImageUpload({
       {uploadedOk && (
         <p className="flex items-center gap-1.5 text-xs text-green-600 font-medium">
           <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>Image envoyée sur Cloudflare R2 avec succès.</span>
+          <span>Média envoyé sur Cloudflare R2 avec succès.</span>
         </p>
       )}
 
       {previewSrc && (
         <div className="mt-2 flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-          <img
-            src={previewSrc}
-            alt="Aperçu"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
-            className="w-14 h-14 rounded-lg object-cover bg-gray-200 flex-shrink-0"
-          />
+          {isVideo ? (
+            <video
+              src={previewSrc}
+              muted
+              playsInline
+              controls
+              className="w-24 h-14 rounded-lg object-cover bg-black flex-shrink-0"
+            />
+          ) : (
+            <img
+              src={previewSrc}
+              alt="Aperçu"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+              className="w-14 h-14 rounded-lg object-cover bg-gray-200 flex-shrink-0"
+            />
+          )}
           <div className="min-w-0 text-xs text-gray-500 flex items-center gap-1.5">
-            <ImageIcon className="w-3.5 h-3.5 flex-shrink-0" />
+            {isVideo ? (
+              <Film className="w-3.5 h-3.5 flex-shrink-0 text-orange-500" />
+            ) : (
+              <ImageIcon className="w-3.5 h-3.5 flex-shrink-0" />
+            )}
             <span className="truncate">{value}</span>
           </div>
         </div>

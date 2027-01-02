@@ -82,7 +82,7 @@ function AdvertissementForm({ advertissement, onSubmit, onCancel }: Advertisseme
                     break;
                 case 'image':
                     if (!value.trim()) {
-                        errors.image = "L'image est requise";
+                        errors.image = "Le média (image ou vidéo) est requis";
                     }
                     break;
             }
@@ -313,7 +313,9 @@ function AdvertissementForm({ advertissement, onSubmit, onCancel }: Advertisseme
                                 validateField('image', val);
                             }}
                             folder="advertissements"
-                            label="Image publicitaire (Cloudflare R2 ou URL / ID existant) *"
+                            accept="image/*,video/*"
+                            label="Média publicitaire — Image ou Vidéo (Cloudflare R2 ou URL) *"
+                            placeholder="Téléversez une image/vidéo ou collez une URL"
                         />
                         <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-200">
                             <button
